@@ -246,7 +246,7 @@ Dependência nova autorizada por esta seção: `phaser`. Confirmado na documenta
 
 | Lugar | Conteúdo | Fonte |
 |---|---|---|
-| Salão central | Sobre, rotina semanal, contadores de ciclo e formatura. Cinco portas, uma por trilha | `src/data/profile.ts`, `listTrilhas`, `listCiclos` |
+| Salão central | Sobre, rotina semanal e ciclo atual no altar. Cinco portas, uma por trilha. Ao fundo, a galeria geral: metas sem trilha e tecnologias de áreas do roadmap que não são trilha (ex.: Certificações) | `src/data/profile.ts`, `listTrilhas`, `listCiclos` |
 | Ala (uma por trilha) | Metas, tecnologias e disciplinas da trilha | `listGoals`, `listRoadmap`, `listDisciplinas` |
 | Torre | Objetivo de carreira. Um andar por etapa; o andar da etapa atual é onde a escada termina | `listCareer` |
 | Capela | Soft skills, separadas em "já pratico" e "em desenvolvimento" | `listSoftSkills` |
@@ -283,7 +283,7 @@ Interagir com qualquer objeto abre o pergaminho com os mesmos campos que o card 
 | C1 | Sala de teste: personagem provisório desenhado em código anda, pula e colide. Phaser carregando só em `/castelo`. Os packs de arte entram na C2 | Controles respondem no teclado e no toque; `npm run build` passa; home sem Phaser na aba Network |
 | C2 | Salão central e ala Cloud AWS com dados reais: metas, estandartes e tomos nos três estados; pergaminho; "Ver como página". Arte do Gothicvania Church Pack (CC0), personagem do pack sem customização | Mudar o status de uma meta no admin muda o objeto na próxima visita |
 | C3 | Avatar customizado, paleta tricolor nos restaurados, áudio com botão | Revisão visual do Gabriel |
-| C4 | Demais alas (Dados e SQL, Automação e integrações, IA aplicada, Inglês profissional) | Toda meta pública do site tem um objeto no castelo |
+| C4 | Demais alas (Dados e SQL, Automação e integrações, IA aplicada, Inglês profissional) e a galeria geral do salão | Toda meta pública do site tem um objeto no castelo, inclusive as sem trilha |
 | C5 | Torre, capela e sala de troféus | Todo conteúdo das rotas tradicionais tem lugar no castelo |
 
 Fora de escopo, para decidir depois: editar status de meta pelo pergaminho quando logado como admin (reaproveitando as mutations que já passam por `adminMiddleware`), histórico de restaurações com data, combate, áreas trancadas por pré-requisito.

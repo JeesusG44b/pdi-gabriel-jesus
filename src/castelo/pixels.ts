@@ -2,7 +2,7 @@ import type Phaser from "phaser";
 import type { EstadoEstandarte, TomoCastelo } from "./model";
 
 // Peças desenhadas em código, pixel a pixel, para o que o pack de arte não traz:
-// estandartes, estante de tomos, andaime, entulho e tábuas. Ver public/castelo/CREDITOS.md.
+// estandartes, estante de tomos, andaime e entulho. Ver public/castelo/CREDITOS.md.
 
 // Cores tricolores do site (SPEC 6.1). Só aparecem no que está restaurado (SPEC 9.2).
 const AZUL = "#0b3d91";
@@ -129,30 +129,6 @@ export function buildEntulho(scene: Phaser.Scene): string {
       rect(ctx, i % 2 ? "#3b3848" : "#4d495d", x, y, w, h);
       rect(ctx, "#25232e", x, y + h - 1, w, 1);
     });
-  });
-  return key;
-}
-
-/** Tábuas cruzadas sobre a porta de uma ala ainda em obras. */
-export function buildTabuas(scene: Phaser.Scene): string {
-  const key = "tabuas";
-  criar(scene, key, 32, 64, (ctx) => {
-    ctx.lineWidth = 5;
-    ctx.strokeStyle = MADEIRA;
-    ctx.beginPath();
-    ctx.moveTo(1, 10);
-    ctx.lineTo(31, 34);
-    ctx.moveTo(31, 30);
-    ctx.lineTo(1, 56);
-    ctx.stroke();
-    ctx.lineWidth = 1;
-    ctx.strokeStyle = MADEIRA_ESCURA;
-    ctx.beginPath();
-    ctx.moveTo(1, 13);
-    ctx.lineTo(31, 37);
-    ctx.moveTo(31, 33);
-    ctx.lineTo(1, 59);
-    ctx.stroke();
   });
   return key;
 }

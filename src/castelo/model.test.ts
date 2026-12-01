@@ -105,8 +105,33 @@ describe("buildCastelo", () => {
     expect(alas[1].tomos).toEqual([]);
   });
 
-  it("abre só as alas com sala pronta", () => {
-    expect(castelo([]).alas.map((a) => a.aberta)).toEqual([true, false]);
+  it("meta sem trilha, ou com trilha que não existe, vai para a galeria geral", () => {
+    const { gerais, alas } = castelo([meta("a", undefined, "Concluído"), meta("b", "extinta", "Planejado"), meta("c", "cloud", "Planejado")]);
+    expect(gerais.metas.map((m) => [m.id, m.trilhaNome, m.estado])).toEqual([
+      ["a", "Geral", "restaurado"],
+      ["b", "Geral", "ruina"],
+    ]);
+    expect(alas[0].metas.map((m) => m.id)).toEqual(["c"]);
+  });
+
+  it("área do roadmap que não é trilha vira estandarte da galeria geral", () => {
+    const { gerais } = buildCastelo({
+      trilhas,
+      metas: [],
+      roadmap: [...roadmap, { id: "certificacoes", area: "Certificações", icon: "award", techs: [{ name: "CLF-C02", status: "estudando" }] }],
+      disciplinas: [],
+      ciclos,
+    });
+    expect(gerais.estandartes).toEqual([
+      { nome: "CLF-C02", status: "estudando", estado: "remendado", trilhaNome: "Certificações" },
+    ]);
+  });
+
+  it("toda meta recebida aparece em exatamente um lugar do castelo", () => {
+    const metas = [meta("a", "cloud", "Planejado"), meta("b", "dados", "Planejado"), meta("c", undefined, "Planejado"), meta("d", "extinta", "Planejado")];
+    const { alas, gerais } = castelo(metas);
+    const ids = [...alas.flatMap((a) => a.metas), ...gerais.metas].map((m) => m.id).sort();
+    expect(ids).toEqual(["a", "b", "c", "d"]);
   });
 
   it("expõe o ciclo atual", () => {
@@ -127,10 +152,11 @@ describe("distribuir", () => {
 describe("alvos", () => {
   const { alas } = castelo([meta("a", "cloud", "Em progresso")]);
 
-  it("porta de ala aberta troca de sala; porta fechada abre pergaminho", () => {
+  it("porta e saída trocam de sala; os demais alvos abrem pergaminho", () => {
     expect(abrePergaminho({ tipo: "porta", ala: alas[0] })).toBe(false);
-    expect(abrePergaminho({ tipo: "porta", ala: alas[1] })).toBe(true);
+    expect(abrePergaminho({ tipo: "porta", ala: alas[1] })).toBe(false);
     expect(abrePergaminho({ tipo: "saida" })).toBe(false);
+    expect(abrePergaminho({ tipo: "sobre" })).toBe(true);
     expect(abrePergaminho({ tipo: "meta", meta: alas[0].metas[0] })).toBe(true);
   });
 
@@ -139,6 +165,11 @@ describe("alvos", () => {
     expect(legendaDoAlvo({ tipo: "estandarte", estandarte: alas[0].estandartes[1] })).toBe(
       "Tecnologia: IAM (Preciso estudar)",
     );
+  });
+
+  it("a legenda da porta resume o progresso da ala", () => {
+    expect(legendaDoAlvo({ tipo: "porta", ala: alas[0] })).toBe("Porta: ala Cloud AWS (0 de 1 metas concluídas)");
+    expect(legendaDoAlvo({ tipo: "porta", ala: alas[1] })).toBe("Porta: ala Dados e SQL");
   });
 
   it("aponta a página tradicional equivalente ao local", () => {

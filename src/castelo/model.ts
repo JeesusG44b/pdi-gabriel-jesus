@@ -6,9 +6,6 @@ import type { Ciclo, Deadline, Disciplina, Fase, GoalStatus, RoadmapArea, Status
 export type EstadoMeta = "ruina" | "obra" | "restaurado";
 export type EstadoEstandarte = "rasgado" | "remendado" | "inteiro";
 
-// Alas com sala pronta. As demais aparecem como porta fechada no salão (SPEC 9.5, fase C4).
-export const ALAS_ABERTAS: readonly string[] = ["cloud"];
-
 export const ESTADO_DA_META: Record<GoalStatus, EstadoMeta> = {
   Planejado: "ruina",
   "Em progresso": "obra",
@@ -72,7 +69,6 @@ export interface AlaCastelo {
   foco: string;
   diaSemana: string;
   horasSemana: number;
-  aberta: boolean;
   metas: MetaCastelo[];
   estandartes: EstandarteCastelo[];
   tomos: TomoCastelo[];
@@ -83,6 +79,8 @@ export interface AlaCastelo {
 
 export interface CasteloData {
   alas: AlaCastelo[];
+  /** O que não pertence a nenhuma trilha e fica na galeria do salão central. */
+  gerais: { metas: MetaCastelo[]; estandartes: EstandarteCastelo[] };
   cicloAtual?: { nome: string; inicio: string; fim: string };
 }
 
@@ -98,33 +96,34 @@ export function buildCastelo(fontes: FontesDoCastelo): CasteloData {
   const cicloPorId = new Map(fontes.ciclos.map((c) => [c.id, c]));
   const areaPorId = new Map(fontes.roadmap.map((a) => [a.id, a]));
 
+  const idsDeTrilha = new Set(fontes.trilhas.map((t) => t.id));
+
+  const paraMeta = (m: Deadline, trilhaNome: string): MetaCastelo => ({
+    id: m.id,
+    titulo: m.titulo,
+    descricao: m.descricao,
+    prazo: m.dataPrazo,
+    prioridade: m.prioridade,
+    status: m.status,
+    progresso: m.progresso,
+    cicloNome: m.cicloId ? cicloPorId.get(m.cicloId)?.nome : undefined,
+    trilhaNome,
+    estado: ESTADO_DA_META[m.status] ?? "ruina",
+  });
+
+  const paraEstandartes = (area: RoadmapArea | undefined, trilhaNome: string): EstandarteCastelo[] =>
+    (area?.techs ?? []).map((t) => ({
+      nome: t.name,
+      status: t.status,
+      estado: ESTADO_DO_ESTANDARTE[t.status] ?? "rasgado",
+      trilhaNome,
+    }));
+
   const alas = fontes.trilhas.map((trilha): AlaCastelo => {
-    const metas = fontes.metas
-      .filter((m) => m.trilhaId === trilha.id)
-      .map(
-        (m): MetaCastelo => ({
-          id: m.id,
-          titulo: m.titulo,
-          descricao: m.descricao,
-          prazo: m.dataPrazo,
-          prioridade: m.prioridade,
-          status: m.status,
-          progresso: m.progresso,
-          cicloNome: m.cicloId ? cicloPorId.get(m.cicloId)?.nome : undefined,
-          trilhaNome: trilha.nome,
-          estado: ESTADO_DA_META[m.status] ?? "ruina",
-        }),
-      );
+    const metas = fontes.metas.filter((m) => m.trilhaId === trilha.id).map((m) => paraMeta(m, trilha.nome));
 
     // A área do roadmap e a trilha compartilham o id (ex.: "cloud").
-    const estandartes = (areaPorId.get(trilha.id)?.techs ?? []).map(
-      (t): EstandarteCastelo => ({
-        nome: t.name,
-        status: t.status,
-        estado: ESTADO_DO_ESTANDARTE[t.status] ?? "rasgado",
-        trilhaNome: trilha.nome,
-      }),
-    );
+    const estandartes = paraEstandartes(areaPorId.get(trilha.id), trilha.nome);
 
     const tomos = fontes.disciplinas
       .filter((d) => d.trilhaId === trilha.id)
@@ -150,7 +149,6 @@ export function buildCastelo(fontes: FontesDoCastelo): CasteloData {
       foco: trilha.foco,
       diaSemana: trilha.diaSemana,
       horasSemana: trilha.horasSemana,
-      aberta: ALAS_ABERTAS.includes(trilha.id),
       metas,
       estandartes,
       tomos,
@@ -159,9 +157,19 @@ export function buildCastelo(fontes: FontesDoCastelo): CasteloData {
     };
   });
 
+  // Meta sem trilha (ou com trilha que não existe mais) e área do roadmap que não é trilha
+  // (ex.: "Certificações") não têm ala: ficam na galeria do salão (SPEC 9.3).
+  const gerais = {
+    metas: fontes.metas
+      .filter((m) => !m.trilhaId || !idsDeTrilha.has(m.trilhaId))
+      .map((m) => paraMeta(m, "Geral")),
+    estandartes: fontes.roadmap.filter((a) => !idsDeTrilha.has(a.id)).flatMap((a) => paraEstandartes(a, a.area)),
+  };
+
   const atual = fontes.ciclos.find((c) => c.status === "atual");
   return {
     alas,
+    gerais,
     cicloAtual: atual ? { nome: atual.nome, inicio: atual.inicio, fim: atual.fim } : undefined,
   };
 }
@@ -186,9 +194,7 @@ export type Alvo =
 
 /** Abre pergaminho (true) ou troca de sala (false). */
 export function abrePergaminho(alvo: Alvo): boolean {
-  if (alvo.tipo === "saida") return false;
-  if (alvo.tipo === "porta") return !alvo.ala.aberta;
-  return true;
+  return alvo.tipo !== "saida" && alvo.tipo !== "porta";
 }
 
 /** Texto curto mostrado sob o jogo quando o personagem está perto de um alvo. */
@@ -201,9 +207,9 @@ export function legendaDoAlvo(alvo: Alvo): string {
     case "estante":
       return `Estante: ${alvo.ala.tomos.length} disciplinas de ${alvo.ala.nome}`;
     case "porta":
-      return alvo.ala.aberta
+      return alvo.ala.metas.length === 0
         ? `Porta: ala ${alvo.ala.nome}`
-        : `Porta fechada: ala ${alvo.ala.nome}, em obras`;
+        : `Porta: ala ${alvo.ala.nome} (${alvo.ala.metasConcluidas} de ${alvo.ala.metas.length} metas concluídas)`;
     case "sobre":
       return "Altar: sobre este PDI";
     case "saida":

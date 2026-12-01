@@ -59,7 +59,7 @@ function Page() {
       <SectionTitle
         eyebrow="Em construção"
         title="Castelo"
-        description="O mesmo PDI, em forma de castelo. As metas concluídas restauram as salas. Por enquanto estão abertos o salão central e a ala Cloud AWS."
+        description="O mesmo PDI, em forma de castelo. O salão central leva a uma ala por trilha, e as metas concluídas restauram as salas."
       />
 
       <CasteloGame data={data} />

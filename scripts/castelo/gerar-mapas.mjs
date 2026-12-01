@@ -141,9 +141,10 @@ function novoMapa(largura) {
   };
 }
 
-// Salão central: altar no meio, três portas à esquerda e duas à direita.
+// Salão central: altar no meio, três portas à esquerda e duas à direita. No fundo, à direita,
+// a galeria do que não pertence a nenhuma trilha: estandartes e peças de metas gerais.
 function salao() {
-  const m = novoMapa(60);
+  const m = novoMapa(92);
   const portas = [6, 14, 22, 40, 50];
   portas.forEach((col, ordem) => {
     m.arco(col);
@@ -151,8 +152,10 @@ function salao() {
   });
   m.slot("sobre", 31 * TILE);
   m.slot("entrada", 27 * TILE);
-  [10.5, 18.5, 36.5, 45.5, 56].forEach((col, ordem) => m.slot("tocha", col * TILE, { ordem }));
+  [10.5, 18.5, 36.5, 45.5, 55.5, 71].forEach((col, ordem) => m.slot("tocha", col * TILE, { ordem }));
   m.slot("coluna", 2.5 * TILE);
+  for (let i = 0; i < 6; i++) m.slot("estandarte", 936 + i * 32, { ordem: i, y: 88 });
+  for (let i = 0; i < 2; i++) m.slot("meta", 1216 + i * 168, { ordem: i });
   return m.json();
 }
 

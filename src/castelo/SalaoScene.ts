@@ -1,10 +1,9 @@
 import Phaser from "phaser";
 import type { Alvo } from "./model";
-import { buildTabuas } from "./pixels";
 import { Sala } from "./Sala";
 
-// Salão central (SPEC 9.3): altar com o "Sobre" e uma porta por trilha.
-// Porta de ala pronta fica iluminada; as demais ficam com tábuas até a fase C4.
+// Salão central (SPEC 9.3): altar com o "Sobre", uma porta por trilha e, ao fundo, a galeria
+// com o que não pertence a nenhuma trilha (metas gerais e certificações).
 export class SalaoScene extends Sala {
   constructor() {
     super("salao");
@@ -26,7 +25,6 @@ export class SalaoScene extends Sala {
     }
 
     const portas = this.slotsDe("porta");
-    const tabuas = buildTabuas(this);
     let entrada = this.slotsDe("entrada")[0]?.x ?? 400;
     this.opts.data.alas.forEach((ala, i) => {
       const porta = portas[i];
@@ -34,15 +32,15 @@ export class SalaoScene extends Sala {
         if (import.meta.env.DEV) console.warn(`Castelo: sem porta no salão para a ala ${ala.nome}.`);
         return;
       }
-      if (ala.aberta) {
-        const luz = this.add.rectangle(porta.x, porta.y - 26, 18, 50, 0xffb347, 0.1).setDepth(1);
-        luz.setBlendMode(Phaser.BlendModes.ADD);
-      } else {
-        this.add.image(porta.x, porta.y, tabuas).setOrigin(0.5, 1).setDepth(2);
-      }
+      const luz = this.add.rectangle(porta.x, porta.y - 26, 18, 50, 0xffb347, 0.1).setDepth(1);
+      luz.setBlendMode(Phaser.BlendModes.ADD);
       this.registrarAlvo(porta.x, 70, { tipo: "porta", ala });
       if (dados?.voltandoDe === ala.trilhaId) entrada = porta.x;
     });
+
+    const { gerais } = this.opts.data;
+    this.pendurarEstandartes(gerais.estandartes, "salão");
+    this.erguerMetas(gerais.metas, "salão", 1);
 
     this.posicionarHeroi(entrada);
     this.opts.onLocal({ sala: "salao" });

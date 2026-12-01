@@ -1,6 +1,7 @@
 import Phaser from "phaser";
 import type { CasteloOptions } from "./input";
-import { abrePergaminho, type Alvo } from "./model";
+import { abrePergaminho, distribuir, type Alvo, type EstadoMeta, type EstandarteCastelo, type MetaCastelo } from "./model";
+import { buildAndaime, buildEntulho, buildEstandarte } from "./pixels";
 
 export const VIEW_W = 480;
 export const VIEW_H = 270;
@@ -16,6 +17,22 @@ const ALCANCE = 24; // distância horizontal para acionar um alvo
 const HEROI = { frameW: 82, frameH: 60, corpoW: 14, corpoH: 40, offsetX: 34, offsetY: 20 };
 
 const QUADRO_PARADO = 1;
+
+// Peça usada para cada meta, em rodízio, com a altura do marcador "E".
+// `restaurado` é a variante com as cores do site: vitral tricolor e chamas azuis (SPEC 9.2).
+const PECAS = [
+  { key: "janela", restaurado: "janela-restaurado", altura: 150 },
+  { key: "gargula", restaurado: "gargula", altura: 96 },
+  { key: "coluna", restaurado: "coluna-restaurado", altura: 150 },
+  { key: "altar", restaurado: "altar-restaurado", altura: 124 },
+] as const;
+
+// Quanto a peça escurece em cada estado (SPEC 9.3). Restaurada fica na cor original.
+const TINTA: Record<EstadoMeta, number | null> = {
+  ruina: 0x5a5a74,
+  obra: 0xa9a9c4,
+  restaurado: null,
+};
 
 type Keys = Record<"left" | "right" | "a" | "d" | "up" | "w" | "space" | "e" | "enter", Phaser.Input.Keyboard.Key>;
 
@@ -196,7 +213,55 @@ export abstract class Sala extends Phaser.Scene {
     return halo;
   }
 
-  /** Chamado quando o alvo acionado não abre pergaminho (porta aberta, saída). */
+  // SPEC 9.4, regra 4: o que não couber nos slots fica fora da cena, com aviso em desenvolvimento.
+  private avisarExcedentes(tipo: string, quantos: number, sala: string) {
+    if (quantos > 0 && import.meta.env.DEV) console.warn(`Castelo: ${quantos} ${tipo} sem slot em ${sala}.`);
+  }
+
+  /** Pendura um estandarte por tecnologia nos slots "estandarte". */
+  protected pendurarEstandartes(estandartes: EstandarteCastelo[], sala: string) {
+    const slots = this.slotsDe("estandarte");
+    const { colocados, excedentes } = distribuir(estandartes, slots.length);
+    this.avisarExcedentes("estandartes", excedentes.length, sala);
+    colocados.forEach((estandarte, i) => {
+      const { x, y } = slots[i];
+      this.add.image(x, y, buildEstandarte(this, estandarte.estado)).setOrigin(0.5, 0).setScale(2).setDepth(1);
+      this.registrarAlvo(x, this.chaoY - y + 4, { tipo: "estandarte", estandarte });
+    });
+  }
+
+  /**
+   * Ergue uma peça por meta nos slots "meta", no estado de restauração de cada uma.
+   * `rodizio` desloca a ordem das peças, para as salas não começarem todas pela janela.
+   */
+  protected erguerMetas(metas: MetaCastelo[], sala: string, rodizio = 0) {
+    const slots = this.slotsDe("meta");
+    const { colocados, excedentes } = distribuir(metas, slots.length);
+    this.avisarExcedentes("metas", excedentes.length, sala);
+    const andaime = buildAndaime(this);
+    const entulho = buildEntulho(this);
+    colocados.forEach((meta, i) => {
+      const { x, y } = slots[i];
+      const peca = PECAS[(i + rodizio) % PECAS.length];
+      const textura = meta.estado === "restaurado" ? peca.restaurado : peca.key;
+      const imagem = this.add.image(x, y, textura).setOrigin(0.5, 1).setDepth(1);
+      const tinta = TINTA[meta.estado];
+      if (tinta !== null) imagem.setTint(tinta);
+
+      if (meta.estado === "ruina") {
+        this.add.image(x - 26, y, entulho).setOrigin(0.5, 1).setDepth(3);
+        this.add.image(x + 30, y, entulho).setOrigin(0.5, 1).setFlipX(true).setDepth(3);
+      } else if (meta.estado === "obra") {
+        this.add.image(x + 34, y, andaime).setOrigin(0.5, 1).setDepth(3);
+      } else {
+        this.brilho(x, y - peca.altura / 2, 56);
+        this.add.image(x, y - peca.altura - 6, buildEstandarte(this, "inteiro")).setOrigin(0.5, 0).setDepth(3);
+      }
+      this.registrarAlvo(x, peca.altura + 10, { tipo: "meta", meta });
+    });
+  }
+
+  /** Chamado quando o alvo acionado não abre pergaminho (porta, saída). */
   protected abstract atravessar(alvo: Alvo): void;
 
   update() {
