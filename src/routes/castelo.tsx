@@ -2,24 +2,43 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { SectionTitle } from "@/components/ui-custom/SectionTitle";
 import { CasteloGame } from "@/components/castelo/CasteloGame";
 import { buildCastelo } from "@/castelo/model";
+import { listCareer } from "@/api/career";
 import { listCiclos } from "@/api/ciclos";
+import { listContributions } from "@/api/contributions";
 import { listDisciplinas } from "@/api/disciplinas";
+import { listEvents } from "@/api/events";
 import { listGoals } from "@/api/goals";
 import { listRoadmap } from "@/api/roadmap";
+import { listSoftSkills } from "@/api/softSkills";
 import { listTrilhas } from "@/api/trilhas";
 
 // O castelo lê as mesmas server functions das páginas tradicionais (SPEC 9.2 e 9.4, regra 1):
 // o filtro de visibilidade do servidor vale aqui sem código próprio.
 export const Route = createFileRoute("/castelo")({
   loader: async () => {
-    const [trilhas, metas, roadmap, disciplinas, ciclos] = await Promise.all([
-      listTrilhas(),
-      listGoals(),
-      listRoadmap(),
-      listDisciplinas(),
-      listCiclos(),
-    ]);
-    return buildCastelo({ trilhas, metas, roadmap, disciplinas, ciclos });
+    const [trilhas, metas, roadmap, disciplinas, ciclos, carreira, softSkills, contribuicoes, eventos] =
+      await Promise.all([
+        listTrilhas(),
+        listGoals(),
+        listRoadmap(),
+        listDisciplinas(),
+        listCiclos(),
+        listCareer(),
+        listSoftSkills(),
+        listContributions(),
+        listEvents(),
+      ]);
+    return buildCastelo({
+      trilhas,
+      metas,
+      roadmap,
+      disciplinas,
+      ciclos,
+      carreira,
+      softSkills,
+      contribuicoes,
+      eventos,
+    });
   },
   head: () => ({
     meta: [
@@ -57,9 +76,9 @@ function Page() {
   return (
     <section className="py-10">
       <SectionTitle
-        eyebrow="Em construção"
+        eyebrow="Modo castelo"
         title="Castelo"
-        description="O mesmo PDI, em forma de castelo. O salão central leva a uma ala por trilha, e as metas concluídas restauram as salas."
+        description="O mesmo PDI, em forma de castelo. O salão central leva a uma ala por trilha, à torre da carreira, à capela das soft skills e à sala de troféus. O que você conclui restaura as salas."
       />
 
       <CasteloGame data={data} />

@@ -248,9 +248,9 @@ Dependência nova autorizada por esta seção: `phaser`. Confirmado na documenta
 |---|---|---|
 | Salão central | Sobre, rotina semanal e ciclo atual no altar. Cinco portas, uma por trilha. Ao fundo, a galeria geral: metas sem trilha e tecnologias de áreas do roadmap que não são trilha (ex.: Certificações) | `src/data/profile.ts`, `listTrilhas`, `listCiclos` |
 | Ala (uma por trilha) | Metas, tecnologias e disciplinas da trilha | `listGoals`, `listRoadmap`, `listDisciplinas` |
-| Torre | Objetivo de carreira. Um andar por etapa; o andar da etapa atual é onde a escada termina | `listCareer` |
-| Capela | Soft skills, separadas em "já pratico" e "em desenvolvimento" | `listSoftSkills` |
-| Sala de troféus | Contribuições | `listContributions` |
+| Torre | Objetivo de carreira. Três degraus, um por etapa, cada um 48 px acima do anterior; uma estátua por etapa. Etapas antes da atual: restauradas; a atual: em obra, com as metas de carreira no painel; as seguintes: em ruína | `listCareer` |
+| Capela | Soft skills, um estandarte cada: inteiro para "já pratico", remendado para "em desenvolvimento" | `listSoftSkills` |
+| Sala de troféus | Contribuições, uma peça cada, no estado do seu status (Planejado, Em andamento, Concluído) | `listContributions` |
 
 Objetos dentro de uma ala:
 
@@ -275,6 +275,7 @@ Interagir com qualquer objeto abre o pergaminho com os mesmos campos que o card 
 7. Texto de interface em PT-BR, sem travessão, como no resto do site.
 8. O jogo só captura o teclado com o foco nele ou em lugar nenhum. Com o foco em um link, botão ou painel, Enter, espaço e setas valem para a página.
 9. Sob o canvas há uma legenda em texto (`aria-live`) com o lugar atual e o objeto à frente, incluindo o status por escrito. Nada no castelo depende só de cor ou de imagem.
+10. Um objeto em cima de uma plataforma só é acionado com o personagem naquele piso, não de baixo dele.
 
 ### 9.5 Fases
 
@@ -284,7 +285,7 @@ Interagir com qualquer objeto abre o pergaminho com os mesmos campos que o card 
 | C2 | Salão central e ala Cloud AWS com dados reais: metas, estandartes e tomos nos três estados; pergaminho; "Ver como página". Arte do Gothicvania Church Pack (CC0), personagem do pack sem customização | Mudar o status de uma meta no admin muda o objeto na próxima visita |
 | C3 | Avatar customizado, paleta tricolor nos restaurados, áudio com botão | Revisão visual do Gabriel |
 | C4 | Demais alas (Dados e SQL, Automação e integrações, IA aplicada, Inglês profissional) e a galeria geral do salão | Toda meta pública do site tem um objeto no castelo, inclusive as sem trilha |
-| C5 | Torre, capela e sala de troféus | Todo conteúdo das rotas tradicionais tem lugar no castelo |
+| C5 | Torre, capela e sala de troféus, com portas próprias no salão. Eventos entram no painel do altar | Todo conteúdo das rotas tradicionais tem lugar no castelo |
 
 Fora de escopo, para decidir depois: editar status de meta pelo pergaminho quando logado como admin (reaproveitando as mutations que já passam por `adminMiddleware`), histórico de restaurações com data, combate, áreas trancadas por pré-requisito.
 

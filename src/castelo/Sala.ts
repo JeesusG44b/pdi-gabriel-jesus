@@ -1,6 +1,14 @@
 import Phaser from "phaser";
 import type { CasteloOptions } from "./input";
-import { abrePergaminho, distribuir, type Alvo, type EstadoMeta, type EstandarteCastelo, type MetaCastelo } from "./model";
+import {
+  abrePergaminho,
+  distribuir,
+  type Alvo,
+  type EstadoEstandarte,
+  type EstadoMeta,
+  type EstandarteCastelo,
+  type MetaCastelo,
+} from "./model";
 import { buildAndaime, buildEntulho, buildEstandarte } from "./pixels";
 
 export const VIEW_W = 480;
@@ -20,12 +28,20 @@ const QUADRO_PARADO = 1;
 
 // Peça usada para cada meta, em rodízio, com a altura do marcador "E".
 // `restaurado` é a variante com as cores do site: vitral tricolor e chamas azuis (SPEC 9.2).
-const PECAS = [
+export interface Peca {
+  key: string;
+  restaurado: string;
+  altura: number;
+}
+
+export const GARGULA: Peca = { key: "gargula", restaurado: "gargula", altura: 96 };
+
+const PECAS: readonly Peca[] = [
   { key: "janela", restaurado: "janela-restaurado", altura: 150 },
-  { key: "gargula", restaurado: "gargula", altura: 96 },
+  GARGULA,
   { key: "coluna", restaurado: "coluna-restaurado", altura: 150 },
   { key: "altar", restaurado: "altar-restaurado", altura: 124 },
-] as const;
+];
 
 // Quanto a peça escurece em cada estado (SPEC 9.3). Restaurada fica na cor original.
 const TINTA: Record<EstadoMeta, number | null> = {
@@ -44,8 +60,10 @@ export interface Slot {
 
 interface AlvoNaSala {
   x: number;
-  /** Altura do marcador "E", em pixels acima do chão. */
+  /** Altura do marcador "E", em pixels acima do piso do alvo. */
   altura: number;
+  /** y do piso onde o alvo está. O personagem só o aciona com os pés nesse piso. */
+  piso: number;
   alvo: Alvo;
 }
 
@@ -77,7 +95,9 @@ export class BootScene extends Phaser.Scene {
       });
     }
     this.load.tilemapTiledJSON("mapa-salao", "mapas/salao.json");
-    this.load.tilemapTiledJSON("mapa-ala", "mapas/ala.json");
+    for (const mapa of ["ala", "torre", "capela", "trofeus"]) {
+      this.load.tilemapTiledJSON(`mapa-${mapa}`, `mapas/${mapa}.json`);
+    }
   }
 
   create() {
@@ -184,8 +204,8 @@ export abstract class Sala extends Phaser.Scene {
     this.heroi.setVelocity(0, 0);
   }
 
-  protected registrarAlvo(x: number, altura: number, alvo: Alvo) {
-    this.alvos.push({ x, altura, alvo });
+  protected registrarAlvo(x: number, altura: number, alvo: Alvo, piso = this.chaoY) {
+    this.alvos.push({ x, altura, alvo, piso });
   }
 
   /** Tochas de parede decorativas nos slots "tocha". */
@@ -218,47 +238,69 @@ export abstract class Sala extends Phaser.Scene {
     if (quantos > 0 && import.meta.env.DEV) console.warn(`Castelo: ${quantos} ${tipo} sem slot em ${sala}.`);
   }
 
-  /** Pendura um estandarte por tecnologia nos slots "estandarte". */
-  protected pendurarEstandartes(estandartes: EstandarteCastelo[], sala: string) {
+  /** Pendura um estandarte por item nos slots "estandarte". */
+  protected pendurarEstandartes(itens: { estado: EstadoEstandarte; alvo: Alvo }[], sala: string) {
     const slots = this.slotsDe("estandarte");
-    const { colocados, excedentes } = distribuir(estandartes, slots.length);
+    const { colocados, excedentes } = distribuir(itens, slots.length);
     this.avisarExcedentes("estandartes", excedentes.length, sala);
-    colocados.forEach((estandarte, i) => {
+    colocados.forEach((item, i) => {
       const { x, y } = slots[i];
-      this.add.image(x, y, buildEstandarte(this, estandarte.estado)).setOrigin(0.5, 0).setScale(2).setDepth(1);
-      this.registrarAlvo(x, this.chaoY - y + 4, { tipo: "estandarte", estandarte });
+      this.add.image(x, y, buildEstandarte(this, item.estado)).setOrigin(0.5, 0).setScale(2).setDepth(1);
+      this.registrarAlvo(x, this.chaoY - y + 4, item.alvo);
     });
   }
 
   /**
-   * Ergue uma peça por meta nos slots "meta", no estado de restauração de cada uma.
+   * Ergue uma peça por item nos slots de `tipoSlot`, no estado de restauração de cada um.
    * `rodizio` desloca a ordem das peças, para as salas não começarem todas pela janela.
+   * O y do slot é o piso da peça: serve para slots em cima de plataformas.
    */
-  protected erguerMetas(metas: MetaCastelo[], sala: string, rodizio = 0) {
-    const slots = this.slotsDe("meta");
-    const { colocados, excedentes } = distribuir(metas, slots.length);
-    this.avisarExcedentes("metas", excedentes.length, sala);
+  protected erguerPecas(
+    itens: { estado: EstadoMeta; alvo: Alvo }[],
+    sala: string,
+    { rodizio = 0, tipoSlot = "meta", pecas = PECAS as readonly Peca[] } = {},
+  ) {
+    const slots = this.slotsDe(tipoSlot);
+    const { colocados, excedentes } = distribuir(itens, slots.length);
+    this.avisarExcedentes("peças", excedentes.length, sala);
     const andaime = buildAndaime(this);
     const entulho = buildEntulho(this);
-    colocados.forEach((meta, i) => {
+    colocados.forEach((item, i) => {
       const { x, y } = slots[i];
-      const peca = PECAS[(i + rodizio) % PECAS.length];
-      const textura = meta.estado === "restaurado" ? peca.restaurado : peca.key;
+      const peca = pecas[(i + rodizio) % pecas.length];
+      const textura = item.estado === "restaurado" ? peca.restaurado : peca.key;
       const imagem = this.add.image(x, y, textura).setOrigin(0.5, 1).setDepth(1);
-      const tinta = TINTA[meta.estado];
+      const tinta = TINTA[item.estado];
       if (tinta !== null) imagem.setTint(tinta);
 
-      if (meta.estado === "ruina") {
+      if (item.estado === "ruina") {
         this.add.image(x - 26, y, entulho).setOrigin(0.5, 1).setDepth(3);
         this.add.image(x + 30, y, entulho).setOrigin(0.5, 1).setFlipX(true).setDepth(3);
-      } else if (meta.estado === "obra") {
+      } else if (item.estado === "obra") {
         this.add.image(x + 34, y, andaime).setOrigin(0.5, 1).setDepth(3);
       } else {
         this.brilho(x, y - peca.altura / 2, 56);
         this.add.image(x, y - peca.altura - 6, buildEstandarte(this, "inteiro")).setOrigin(0.5, 0).setDepth(3);
       }
-      this.registrarAlvo(x, peca.altura + 10, { tipo: "meta", meta });
+      this.registrarAlvo(x, peca.altura + 10, item.alvo, y);
     });
+  }
+
+  /** Metas de uma trilha (ou gerais) como peças restauráveis. */
+  protected erguerMetas(metas: MetaCastelo[], sala: string, rodizio = 0) {
+    this.erguerPecas(
+      metas.map((meta) => ({ estado: meta.estado, alvo: { tipo: "meta" as const, meta } })),
+      sala,
+      { rodizio },
+    );
+  }
+
+  /** Tecnologias de uma trilha (ou gerais) como estandartes. */
+  protected pendurarTecnologias(estandartes: EstandarteCastelo[], sala: string) {
+    this.pendurarEstandartes(
+      estandartes.map((estandarte) => ({ estado: estandarte.estado, alvo: { tipo: "estandarte" as const, estandarte } })),
+      sala,
+    );
   }
 
   /** Chamado quando o alvo acionado não abre pergaminho (porta, saída). */
@@ -310,7 +352,9 @@ export abstract class Sala extends Phaser.Scene {
     let perto: AlvoNaSala | null = null;
     if (noChao) {
       let menor = ALCANCE;
+      const pes = body.bottom;
       for (const a of this.alvos) {
+        if (Math.abs(a.piso - pes) > 6) continue; // alvo em outro piso (plataforma acima ou abaixo)
         const d = Math.abs(a.x - this.heroi.x);
         if (d < menor) {
           menor = d;
@@ -324,7 +368,7 @@ export abstract class Sala extends Phaser.Scene {
     }
     this.marcador.setVisible(!!perto);
     if (perto) {
-      this.marcador.setPosition(perto.x, this.chaoY - perto.altura);
+      this.marcador.setPosition(perto.x, perto.piso - perto.altura);
       if (interactPressed) {
         if (abrePergaminho(perto.alvo)) this.opts.onAbrir(perto.alvo);
         else this.atravessar(perto.alvo);

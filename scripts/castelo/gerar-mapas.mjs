@@ -141,21 +141,63 @@ function novoMapa(largura) {
   };
 }
 
-// Salão central: altar no meio, três portas à esquerda e duas à direita. No fundo, à direita,
-// a galeria do que não pertence a nenhuma trilha: estandartes e peças de metas gerais.
+// Salão central, da esquerda para a direita: três portas de ala, o altar, duas portas de ala,
+// as portas da torre, da capela e da sala de troféus e, ao fundo, a galeria do que não pertence
+// a nenhuma trilha (estandartes e peças de metas gerais).
 function salao() {
-  const m = novoMapa(92);
-  const portas = [6, 14, 22, 40, 50];
-  portas.forEach((col, ordem) => {
+  const m = novoMapa(118);
+  [6, 14, 22, 40, 50].forEach((col, ordem) => {
     m.arco(col);
     m.slot("porta", (col + 1) * TILE, { ordem });
   });
+  [60, 68, 76].forEach((col, ordem) => {
+    m.arco(col);
+    m.slot("portal", (col + 1) * TILE, { ordem });
+  });
   m.slot("sobre", 31 * TILE);
   m.slot("entrada", 27 * TILE);
-  [10.5, 18.5, 36.5, 45.5, 55.5, 71].forEach((col, ordem) => m.slot("tocha", col * TILE, { ordem }));
+  [10.5, 18.5, 36.5, 45.5, 55.5, 64.5, 72.5, 81, 96.5].forEach((col, ordem) => m.slot("tocha", col * TILE, { ordem }));
   m.slot("coluna", 2.5 * TILE);
-  for (let i = 0; i < 6; i++) m.slot("estandarte", 936 + i * 32, { ordem: i, y: 88 });
-  for (let i = 0; i < 2; i++) m.slot("meta", 1216 + i * 168, { ordem: i });
+  for (let i = 0; i < 6; i++) m.slot("estandarte", 1344 + i * 32, { ordem: i, y: 88 });
+  for (let i = 0; i < 2; i++) m.slot("meta", 1632 + i * 168, { ordem: i });
+  return m.json();
+}
+
+// Torre da carreira: três degraus, um por etapa. Cada degrau fica 48 px acima do anterior,
+// dentro do alcance do pulo (cerca de 63 px).
+function torre() {
+  const m = novoMapa(44);
+  m.arco(2);
+  m.slot("saida", 3 * TILE);
+  m.slot("entrada", 6 * TILE);
+  m.plataforma(18, 11, 8);
+  m.plataforma(28, 8, 9);
+  m.slot("etapa", 11 * TILE, { ordem: 0 });
+  m.slot("etapa", 22 * TILE, { ordem: 1, y: 11 * TILE });
+  m.slot("etapa", 33 * TILE, { ordem: 2, y: 8 * TILE });
+  m.slot("tocha", 40.5 * TILE);
+  return m.json();
+}
+
+// Capela das soft skills: estandartes em fila e um vitral ao fundo.
+function capela() {
+  const m = novoMapa(50);
+  m.arco(2);
+  m.slot("saida", 3 * TILE);
+  m.slot("entrada", 6 * TILE);
+  for (let i = 0; i < 12; i++) m.slot("estandarte", 136 + i * 32, { ordem: i, y: 88 });
+  m.slot("vitral", 41 * TILE);
+  return m.json();
+}
+
+// Sala de troféus: uma peça por contribuição.
+function trofeus() {
+  const m = novoMapa(78);
+  m.arco(2);
+  m.slot("saida", 3 * TILE);
+  m.slot("entrada", 6 * TILE);
+  for (let i = 0; i < 6; i++) m.slot("meta", 216 + i * 168, { ordem: i });
+  m.slot("tocha", 74.5 * TILE);
   return m.json();
 }
 
@@ -174,7 +216,8 @@ function ala() {
 }
 
 mkdirSync(SAIDA, { recursive: true });
-for (const [nome, mapa] of Object.entries({ salao: salao(), ala: ala() })) {
+const mapas = { salao: salao(), ala: ala(), torre: torre(), capela: capela(), trofeus: trofeus() };
+for (const [nome, mapa] of Object.entries(mapas)) {
   writeFileSync(join(SAIDA, `${nome}.json`), `${JSON.stringify(mapa)}\n`);
   console.log(`${nome}.json: ${mapa.width}x${mapa.height} tiles, ${mapa.layers[2].objects.length} slots`);
 }

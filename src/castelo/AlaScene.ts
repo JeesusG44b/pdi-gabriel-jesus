@@ -26,7 +26,7 @@ export class AlaScene extends Sala {
     if (saida) this.registrarAlvo(saida.x, 70, { tipo: "saida" });
 
     const sala = `ala ${ala.nome}`;
-    this.pendurarEstandartes(ala.estandartes, sala);
+    this.pendurarTecnologias(ala.estandartes, sala);
     // Cada ala começa o rodízio em uma peça diferente.
     this.erguerMetas(ala.metas, sala, indice);
     this.montarEstante();
