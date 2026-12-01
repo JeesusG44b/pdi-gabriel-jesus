@@ -2,15 +2,18 @@ import { createMiddleware, createServerFn, createServerOnlyFn } from "@tanstack/
 import {
   deleteCookie,
   getCookie,
+  getRequestHeader,
   getResponseHeader,
   setCookie,
   setResponseHeader,
 } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { getBindings } from "./bindings";
+import { consultarLimite, limparFalhas, registrarFalha } from "./loginLimit";
 
 const COOKIE_NAME = "pdi_session";
-const SESSION_DAYS = 30;
+// Sessão curta: o token não pode ser revogado individualmente, só trocando o SESSION_SECRET.
+const SESSION_DAYS = 7;
 
 const encoder = new TextEncoder();
 
@@ -79,13 +82,35 @@ export const marcarRespostaDeSessao = createServerOnlyFn((): void => {
   }
 });
 
+// Se o limite falhar (por exemplo, a migration 0007 ainda não aplicada), o login continua
+// funcionando só com a senha e o erro vai para o log: o dono do site não fica trancado para fora.
+async function comLimite<T>(operacao: () => Promise<T>, padrao: T): Promise<T> {
+  try {
+    return await operacao();
+  } catch (erro) {
+    console.error("Limite de login indisponível:", erro);
+    return padrao;
+  }
+}
+
 export const loginFn = createServerFn({ method: "POST" })
-  .inputValidator(z.object({ password: z.string().min(1) }))
+  // Teto de tamanho: esta é a única entrada pública do site, e cada tentativa custa um digest.
+  .inputValidator(z.object({ password: z.string().min(1).max(200) }))
   .handler(async ({ data }) => {
-    const { ADMIN_PASSWORD, SESSION_SECRET } = await getBindings();
-    if (!(await digestsEqual(data.password, ADMIN_PASSWORD))) {
-      return { ok: false as const };
+    const { ADMIN_PASSWORD, SESSION_SECRET, DB } = await getBindings();
+    // Limite por endereço (SPEC 10.2). A chave é um HMAC do IP: o endereço não é gravado.
+    const ip = getRequestHeader("cf-connecting-ip") ?? "desconhecido";
+    const chave = await hmac(SESSION_SECRET, `ip:${ip}`);
+    const agora = Date.now();
+    const limite = await comLimite(() => consultarLimite(DB, chave, agora), { bloqueado: false, minutosRestantes: 0 });
+    if (limite.bloqueado) {
+      return { ok: false as const, bloqueado: true as const, minutosRestantes: limite.minutosRestantes };
     }
+    if (!(await digestsEqual(data.password, ADMIN_PASSWORD))) {
+      await comLimite(() => registrarFalha(DB, chave, agora), undefined);
+      return { ok: false as const, bloqueado: false as const };
+    }
+    await comLimite(() => limparFalhas(DB, chave), undefined);
     setCookie(COOKIE_NAME, await signSession(SESSION_SECRET), {
       httpOnly: true,
       // Em dev o servidor roda em http://localhost (sem TLS); um cookie

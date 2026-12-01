@@ -5,7 +5,12 @@ import { fileURLToPath } from "node:url";
 // Banco de teste: SQLite em memória (node:sqlite, embutido no Node) com as migrations reais,
 // exposto com a forma mínima do D1 que o código usa (prepare, bind, all, run).
 // Não é o D1: as migrations e os CHECKs foram confirmados no D1 local via wrangler.
-const MIGRATIONS = ["0001_schema.sql", "0003_events_career.sql", "0005_pdi_gabriel.sql"];
+const MIGRATIONS = [
+  "0001_schema.sql",
+  "0003_events_career.sql",
+  "0005_pdi_gabriel.sql",
+  "0007_login_attempts.sql",
+];
 
 class FakeStatement {
   private args: unknown[] = [];

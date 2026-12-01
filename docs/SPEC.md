@@ -300,3 +300,44 @@ Fora de escopo, para decidir depois: editar status de meta pelo pergaminho quand
 - [ ] Pergaminho com foco preso, Esc para fechar e contraste AA
 - [ ] `public/castelo/CREDITOS.md` lista cada pack usado, com autor, link e licença
 - [ ] Nenhum nome, personagem, sprite, música ou mapa de jogo comercial existente
+
+## 10. Segurança
+
+Decidido em 01/12/2026, depois de uma revisão da autenticação do admin e dos cabeçalhos do site publicado.
+
+### 10.1 Cabeçalhos
+
+Toda resposta gerada pelo Worker sai com os cabeçalhos de `src/lib/security-headers.ts`, aplicados em `src/server.ts`, inclusive a página de erro. Os arquivos estáticos não passam pelo Worker: os deles ficam em `public/_headers`.
+
+| Cabeçalho | Valor |
+|---|---|
+| `Content-Security-Policy` | Só origens que o site usa: o próprio site, Google Fonts, imagens `https:`, `data:` e `blob:`. `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, `frame-ancestors 'none'` |
+| `Strict-Transport-Security` | `max-age=31536000; includeSubDomains`, só em HTTPS |
+| `X-Content-Type-Options` | `nosniff` |
+| `X-Frame-Options` | `DENY` |
+| `Referrer-Policy` | `strict-origin-when-cross-origin` |
+| `Permissions-Policy` | Câmera, microfone, localização, pagamento e USB desligados |
+| `Cross-Origin-Opener-Policy` | `same-origin` |
+
+Limitação conhecida: `script-src` e `style-src` levam `'unsafe-inline'`, porque o TanStack Start injeta scripts inline e não confirmei na documentação um jeito de passar nonce. Script de outro domínio continua bloqueado. Trocar por nonce é melhoria futura.
+
+Qualquer origem nova (fonte, imagem, script, API) precisa entrar na política, ou o navegador bloqueia.
+
+### 10.2 Login do admin
+
+- **Limite de tentativas:** 5 senhas erradas em 15 minutos bloqueiam novas tentativas daquele endereço até a janela passar (`src/api/loginLimit.ts`). Login certo zera a contagem.
+- **Onde fica:** tabela `login_attempts` no D1 (migration `0007`). A chave é um HMAC do IP (`CF-Connecting-IP`) com o `SESSION_SECRET`; o endereço em si não é gravado. Linhas fora da janela são apagadas a cada nova falha.
+- **Falha aberta:** se a consulta ao limite der erro (migration não aplicada, por exemplo), o login segue só com a senha e o erro vai para o log.
+- **Senha:** no máximo 200 caracteres na entrada.
+- **Sessão:** 7 dias. O token não pode ser revogado individualmente; trocar o `SESSION_SECRET` derruba todas as sessões.
+
+### 10.3 Deploy
+
+Antes de publicar uma versão com esta seção: aplicar a migration `0007` no D1 de produção (`wrangler d1 migrations apply pdi-gabriel-jesus --remote`). Sem ela o login funciona, mas sem limite de tentativas.
+
+### 10.4 Pendências
+
+- `zod` 3.25 tem um alerta de severidade alta no `npm audit` (GHSA-mrhx-c7xc-m3w5), corrigido só no zod 4.6.7, que quebra a API. Exposição atual baixa: a única entrada pública é a senha do login, uma string com teto de tamanho; as demais passam antes pelo `adminMiddleware`. Migrar em um PR próprio.
+- Cloudflare Access na frente de `/admin`: configuração de painel, fora do código.
+- CSP com nonce no lugar de `'unsafe-inline'`.
+
