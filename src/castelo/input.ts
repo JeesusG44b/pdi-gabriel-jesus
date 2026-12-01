@@ -1,4 +1,5 @@
 import type { Alvo, CasteloData, LocalCastelo } from "./model";
+import type { SomCastelo } from "./som";
 
 // Estado de entrada compartilhado entre os botões de toque (React) e a cena (Phaser).
 // O React escreve, a cena lê a cada quadro. O teclado é lido direto pelo Phaser.
@@ -19,6 +20,8 @@ export interface CasteloOptions {
   input: CasteloInput;
   reducedMotion: boolean;
   data: CasteloData;
+  /** Efeitos sonoros. Os métodos não fazem nada enquanto o som está desligado. */
+  som: SomCastelo;
   /** O personagem chegou perto de um alvo (ou se afastou: null). */
   onFoco: (alvo: Alvo | null) => void;
   /** O personagem acionou um alvo que abre pergaminho. */

@@ -236,9 +236,9 @@ Uma segunda forma de percorrer o mesmo PDI: o visitante controla um personagem e
 | Engine | Phaser 4 (fixado em 4.2.1), carregado só no navegador e só na rota `/castelo` (import dinâmico). Salas em JSON do Tiled, em `public/castelo/mapas/`. Enquanto forem simples, são geradas por `scripts/castelo/gerar-mapas.mjs`; os arquivos abrem no editor Tiled |
 | Arte | Tilesets e sprites de licença aberta (CC0 ou equivalente), com a origem e a licença de cada pack em `public/castelo/CREDITOS.md` |
 | Paleta | Base escura de pedra e noite. As cores tricolores da seção 6.1 aparecem só no que está restaurado: vitrais, estandartes, tochas |
-| Avatar | O Gabriel em pixel art, a partir de um personagem CC0 já animado e customizado (cabelo, roupa, cores). Animações mínimas: parado, andando, pulando |
+| Avatar | O Gabriel em pixel art: o personagem do Church Pack redesenhado por `scripts/castelo/gerar-arte.py` (cabelo curto, barba, camiseta preta, jeans, tênis). Animações: andando, pulando, caindo; parado usa um quadro da caminhada |
 | Painéis | HTML por cima do canvas, com Fjalla One e IBM Plex Sans. O "pergaminho" é um painel lateral (`Sheet`) de 448 px, tela cheia no celular. Texto selecionável e links reais |
-| Áudio | Trilha ambiente e efeitos existem, desligados por padrão, com botão de ligar. Nada toca sem ação do visitante |
+| Áudio | Zumbido ambiente e efeitos (passo, pulo, porta, pergaminho) sintetizados com Web Audio, sem arquivo de áudio. Desligados por padrão, com o botão "Ligar som". Nada toca sem ação do visitante |
 
 Dependência nova autorizada por esta seção: `phaser`. Confirmado na documentação oficial em 24/11/2026: a versão estável é a 4.2.1 (a decisão original dizia Phaser 3; a API usada aqui é a mesma), e o import dinâmico fica dentro de `createClientOnlyFn` do TanStack Start, que remove o corpo da função do bundle do servidor.
 
@@ -256,7 +256,7 @@ Objetos dentro de uma ala:
 
 | Dado | Objeto | Estados |
 |---|---|---|
-| Meta | Peça central restaurável (vitral, estátua, lareira) | Planejado: ruína. Em progresso: andaime e meia-luz. Concluído: restaurado e aceso |
+| Meta | Peça central restaurável (vitral, gárgula, coluna, altar) | Planejado: escura, com entulho. Em progresso: meia-luz, com andaime. Concluído: cor original, luz, flâmula tricolor, vitral em azul, branco e vermelho e chamas azuis |
 | Tecnologia | Estandarte | preciso-estudar: rasgado e sem cor. estudando: remendado. domino: inteiro, com cor tricolor |
 | Disciplina | Tomo em estante | cursada, cursando, futura, pela lombada. A estante é um alvo só: o painel lista todas as disciplinas da trilha |
 

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { ArrowBigUp, ArrowRight, ChevronLeft, ChevronRight, Hand } from "lucide-react";
+import { ArrowBigUp, ArrowRight, ChevronLeft, ChevronRight, Hand, Volume2, VolumeX } from "lucide-react";
 import { createCasteloInput, type CasteloHandle, type CasteloInputKey } from "@/castelo/input";
 import {
   abrePergaminho,
@@ -11,6 +11,7 @@ import {
   type CasteloData,
   type LocalCastelo,
 } from "@/castelo/model";
+import { SomCastelo } from "@/castelo/som";
 import { Pergaminho } from "./Pergaminho";
 
 // O Phaser só entra por este import dinâmico. createClientOnlyFn tira o import do bundle
@@ -32,6 +33,9 @@ export function CasteloGame({ data }: { data: CasteloData }) {
   const handle = useRef<CasteloHandle | null>(null);
   const dataRef = useRef(data);
   const abertoRef = useRef(false);
+  const som = useRef<SomCastelo | null>(null);
+  if (!som.current) som.current = new SomCastelo();
+  const [somLigado, setSomLigado] = useState(false);
   const [estado, setEstado] = useState<Estado>("carregando");
   const [foco, setFoco] = useState<Alvo | null>(null);
   const [aberto, setAberto] = useState<Alvo | null>(null);
@@ -46,8 +50,12 @@ export function CasteloGame({ data }: { data: CasteloData }) {
           input: input.current,
           reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
           data: dataRef.current,
+          som: som.current!,
           onFoco: setFoco,
-          onAbrir: setAberto,
+          onAbrir: (alvo) => {
+            som.current?.pergaminho();
+            setAberto(alvo);
+          },
           onLocal: setLocal,
         });
         setEstado("pronto");
@@ -60,6 +68,7 @@ export function CasteloGame({ data }: { data: CasteloData }) {
       cancelado = true;
       handle.current?.destruir();
       handle.current = null;
+      som.current?.desligar();
     };
   }, []);
 
@@ -94,6 +103,16 @@ export function CasteloGame({ data }: { data: CasteloData }) {
   }, [aberto, sincronizarTeclado, estado]);
 
   const fechar = useCallback(() => setAberto(null), []);
+
+  // O som só existe depois deste clique (SPEC 9.2: desligado por padrão).
+  const alternarSom = () => {
+    if (som.current?.ligado) {
+      som.current.desligar();
+      setSomLigado(false);
+    } else {
+      setSomLigado(som.current?.ligar() ?? false);
+    }
+  };
 
   const botao = (tecla: CasteloInputKey, rotulo: string, icone: React.ReactNode) => {
     const soltar = () => {
@@ -164,13 +183,28 @@ export function CasteloGame({ data }: { data: CasteloData }) {
             legendaDoLocal(local, data)
           )}
         </p>
-        <Link
-          to={pagina.to}
-          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-medium transition hover:bg-secondary"
-        >
-          Ver como página: {pagina.label}
-          <ArrowRight className="h-4 w-4" aria-hidden="true" />
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={alternarSom}
+            aria-pressed={somLigado}
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-medium transition hover:bg-secondary"
+          >
+            {somLigado ? (
+              <Volume2 className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <VolumeX className="h-4 w-4" aria-hidden="true" />
+            )}
+            {somLigado ? "Som ligado" : "Ligar som"}
+          </button>
+          <Link
+            to={pagina.to}
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-medium transition hover:bg-secondary"
+          >
+            Ver como página: {pagina.label}
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
       </div>
 
       {/* Controles de toque: só em telas de toque (SPEC 9.2). */}

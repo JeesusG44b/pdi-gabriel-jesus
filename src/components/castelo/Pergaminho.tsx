@@ -28,6 +28,8 @@ export function Pergaminho({ alvo, data, onFechar, devolverFoco }: Props) {
     <Sheet open={alvo !== null} onOpenChange={(aberto) => !aberto && onFechar()}>
       <SheetContent
         side="right"
+        // Fundo mais claro que o padrão: o jogo, pausado, continua à vista atrás do painel.
+        overlayClassName="bg-black/40"
         className="w-full overflow-y-auto pt-14 sm:max-w-md motion-reduce:animate-none! motion-reduce:transition-none!"
         onCloseAutoFocus={(e) => {
           e.preventDefault();
