@@ -81,25 +81,6 @@ function Conteudo({ alvo, data }: { alvo: Alvo; data: CasteloData }) {
           <VerNaPagina to="/roadmap" label="Roadmap" />
         </>
       );
-    case "porta":
-      return (
-        <>
-          <Cabecalho
-            rotulo="Ala em obras"
-            titulo={alvo.ala.nome}
-            descricao="Esta ala do castelo ainda não foi aberta. O conteúdo dela já está nas páginas do site."
-          />
-          <Campos
-            campos={[
-              ["Foco", alvo.ala.foco],
-              ["Metas", `${alvo.ala.metasConcluidas} de ${alvo.ala.metas.length} concluídas`],
-              ["Tecnologias", String(alvo.ala.estandartes.length)],
-              ["Disciplinas", String(alvo.ala.tomos.length)],
-            ]}
-          />
-          <VerNaPagina to="/metas" label="Metas" />
-        </>
-      );
     case "sobre":
       return (
         <>
@@ -132,6 +113,8 @@ function Conteudo({ alvo, data }: { alvo: Alvo; data: CasteloData }) {
           <VerNaPagina to="/" label="Sobre" />
         </>
       );
+    // Porta e saída trocam de sala: não abrem painel.
+    case "porta":
     case "saida":
       return null;
   }

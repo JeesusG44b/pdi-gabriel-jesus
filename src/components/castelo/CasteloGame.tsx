@@ -21,9 +21,10 @@ const loadCastelo = createClientOnlyFn(() => import("@/castelo/createGame"));
 type Estado = "carregando" | "pronto" | "erro";
 
 function legendaDoLocal(local: LocalCastelo, data: CasteloData): string {
-  if (local.sala === "salao") return "Salão central. Cada porta leva à ala de uma trilha.";
+  if (local.sala === "salao") return "Salão central. Cada porta leva à ala de uma trilha; ao fundo, a galeria geral.";
   const ala = data.alas.find((a) => a.trilhaId === local.trilhaId);
   if (!ala) return `Ala ${local.nome}.`;
+  if (ala.metas.length === 0) return `Ala ${ala.nome}: nenhuma meta cadastrada.`;
   return `Ala ${ala.nome}: ${ala.metasConcluidas} de ${ala.metas.length} metas concluídas.`;
 }
 
