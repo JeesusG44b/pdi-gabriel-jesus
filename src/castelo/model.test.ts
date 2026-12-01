@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Ciclo, Deadline, Disciplina, RoadmapArea, Trilha } from "@/types";
+import type { CareerStep, Ciclo, Contribution, Deadline, Disciplina, RoadmapArea, SoftSkill, Trilha } from "@/types";
 import { abrePergaminho, buildCastelo, distribuir, legendaDoAlvo, paginaDoLocal } from "./model";
 
 const trilhas: Trilha[] = [
@@ -56,8 +56,30 @@ const disciplina: Disciplina = {
   visibilidade: "publica",
 };
 
+const steps: CareerStep[] = [
+  { id: "junior", title: "SE Júnior", focus: "Base" },
+  { id: "pleno", title: "SE Pleno", focus: "Integrações", current: true },
+  { id: "senior", title: "SE Sênior", focus: "Autonomia" },
+];
+
+const softSkills: SoftSkill[] = [
+  { id: "ponte", icon: "users", title: "Ponte entre áreas", description: "Traduzo", status: "Já pratico" },
+  { id: "negocio", icon: "chart", title: "Visão de negócio", description: "Converter", status: "Em desenvolvimento" },
+];
+
+function contribuicao(id: string, status: Contribution["status"]): Contribution {
+  return { id, icon: "book", title: `Contribuição ${id}`, category: "Estudos", description: "d", technologies: ["AWS"], impacts: ["i"], status };
+}
+
+const extras = {
+  carreira: { steps, goals: [{ id: "g1", title: "Fechar os projetos" }] },
+  softSkills,
+  contribuicoes: [contribuicao("a", "Concluído"), contribuicao("b", "Em andamento"), contribuicao("c", "Planejado")],
+  eventos: [],
+};
+
 function castelo(metas: Deadline[]) {
-  return buildCastelo({ trilhas, metas, roadmap, disciplinas: [disciplina], ciclos });
+  return buildCastelo({ trilhas, metas, roadmap, disciplinas: [disciplina], ciclos, ...extras });
 }
 
 describe("buildCastelo", () => {
@@ -121,6 +143,7 @@ describe("buildCastelo", () => {
       roadmap: [...roadmap, { id: "certificacoes", area: "Certificações", icon: "award", techs: [{ name: "CLF-C02", status: "estudando" }] }],
       disciplinas: [],
       ciclos,
+      ...extras,
     });
     expect(gerais.estandartes).toEqual([
       { nome: "CLF-C02", status: "estudando", estado: "remendado", trilhaNome: "Certificações" },
@@ -136,6 +159,56 @@ describe("buildCastelo", () => {
 
   it("expõe o ciclo atual", () => {
     expect(castelo([]).cicloAtual?.nome).toBe("Ciclo 1");
+  });
+});
+
+describe("torre, capela e troféus", () => {
+  it("etapas antes da atual estão restauradas, a atual em obra, as seguintes em ruína", () => {
+    const { etapas, metasDeCarreira } = castelo([]).torre;
+    expect(etapas.map((e) => [e.id, e.estado, e.atual])).toEqual([
+      ["junior", "restaurado", false],
+      ["pleno", "obra", true],
+      ["senior", "ruina", false],
+    ]);
+    expect(metasDeCarreira).toEqual(["Fechar os projetos"]);
+  });
+
+  it("sem etapa atual, toda a torre fica em ruína", () => {
+    const { torre } = buildCastelo({
+      trilhas,
+      metas: [],
+      roadmap,
+      disciplinas: [],
+      ciclos,
+      ...extras,
+      carreira: { steps: steps.map((s) => ({ ...s, current: false })), goals: [] },
+    });
+    expect(torre.etapas.map((e) => e.estado)).toEqual(["ruina", "ruina", "ruina"]);
+  });
+
+  it("soft skill praticada vira estandarte inteiro; em desenvolvimento, remendado", () => {
+    expect(castelo([]).capela.map((s) => [s.id, s.estado])).toEqual([
+      ["ponte", "inteiro"],
+      ["negocio", "remendado"],
+    ]);
+  });
+
+  it("o status da contribuição define o estado do troféu", () => {
+    expect(castelo([]).trofeus.map((t) => t.estado)).toEqual(["restaurado", "obra", "ruina"]);
+  });
+
+  it("legenda e página tradicional das salas especiais", () => {
+    const c = castelo([]);
+    expect(legendaDoAlvo({ tipo: "portal", sala: "torre" })).toBe("Porta: Torre da carreira");
+    expect(legendaDoAlvo({ tipo: "etapa", etapa: c.torre.etapas[1] })).toBe("Etapa da carreira: SE Pleno (atual)");
+    expect(legendaDoAlvo({ tipo: "softskill", softskill: c.capela[1] })).toBe(
+      "Soft skill: Visão de negócio (Em desenvolvimento)",
+    );
+    expect(legendaDoAlvo({ tipo: "trofeu", trofeu: c.trofeus[0] })).toBe("Contribuição: Contribuição a (Concluído)");
+    expect(abrePergaminho({ tipo: "portal", sala: "capela" })).toBe(false);
+    expect(paginaDoLocal({ sala: "torre" }).to).toBe("/objetivo-carreira");
+    expect(paginaDoLocal({ sala: "capela" }).to).toBe("/soft-skills");
+    expect(paginaDoLocal({ sala: "trofeus" }).to).toBe("/contribuicoes");
   });
 });
 

@@ -1,5 +1,6 @@
 import Phaser from "phaser";
 import { AlaScene } from "./AlaScene";
+import { EspecialScene } from "./EspecialScene";
 import type { CasteloHandle, CasteloOptions } from "./input";
 import { BootScene, COR_PAREDE, VIEW_H, VIEW_W } from "./Sala";
 import { SalaoScene } from "./SalaoScene";
@@ -23,7 +24,7 @@ export function createGame(parent: HTMLElement, options: CasteloOptions): Castel
     callbacks: {
       preBoot: (g) => g.registry.set("options", options),
     },
-    scene: [BootScene, SalaoScene, AlaScene],
+    scene: [BootScene, SalaoScene, AlaScene, EspecialScene],
   });
 
   // Só em desenvolvimento: deixa o jogo acessível no console para depuração e testes manuais.

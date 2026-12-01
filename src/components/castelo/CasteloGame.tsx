@@ -21,11 +21,25 @@ const loadCastelo = createClientOnlyFn(() => import("@/castelo/createGame"));
 type Estado = "carregando" | "pronto" | "erro";
 
 function legendaDoLocal(local: LocalCastelo, data: CasteloData): string {
-  if (local.sala === "salao") return "Salão central. Cada porta leva à ala de uma trilha; ao fundo, a galeria geral.";
-  const ala = data.alas.find((a) => a.trilhaId === local.trilhaId);
-  if (!ala) return `Ala ${local.nome}.`;
-  if (ala.metas.length === 0) return `Ala ${ala.nome}: nenhuma meta cadastrada.`;
-  return `Ala ${ala.nome}: ${ala.metasConcluidas} de ${ala.metas.length} metas concluídas.`;
+  if (local.sala === "salao") {
+    return "Salão central. As portas levam às alas, à torre, à capela e aos troféus; ao fundo, a galeria geral.";
+  }
+  if (local.sala === "ala") {
+    const ala = data.alas.find((a) => a.trilhaId === local.trilhaId);
+    if (!ala) return `Ala ${local.nome}.`;
+    if (ala.metas.length === 0) return `Ala ${ala.nome}: nenhuma meta cadastrada.`;
+    return `Ala ${ala.nome}: ${ala.metasConcluidas} de ${ala.metas.length} metas concluídas.`;
+  }
+  if (local.sala === "torre") {
+    const atual = data.torre.etapas.find((e) => e.atual);
+    return atual ? `Torre da carreira. Etapa atual: ${atual.titulo}.` : "Torre da carreira.";
+  }
+  if (local.sala === "capela") {
+    const praticadas = data.capela.filter((s) => s.estado === "inteiro").length;
+    return `Capela das soft skills: ${praticadas} de ${data.capela.length} já praticadas.`;
+  }
+  const concluidas = data.trofeus.filter((t) => t.estado === "restaurado").length;
+  return `Sala de troféus: ${concluidas} de ${data.trofeus.length} contribuições concluídas.`;
 }
 
 export function CasteloGame({ data }: { data: CasteloData }) {

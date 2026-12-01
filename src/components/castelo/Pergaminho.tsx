@@ -9,6 +9,7 @@ import {
   type Alvo,
   type CasteloData,
   type MetaCastelo,
+  type PaginaTradicional,
   type TomoCastelo,
 } from "@/castelo/model";
 
@@ -110,11 +111,48 @@ function Conteudo({ alvo, data }: { alvo: Alvo; data: CasteloData }) {
               </li>
             ))}
           </ul>
+          {data.eventos.length > 0 && (
+            <Lista titulo="Eventos e participações" itens={data.eventos.map((e) => `${e.titulo} (${e.tipo}, ${e.data})`)} />
+          )}
           <VerNaPagina to="/" label="Sobre" />
         </>
       );
-    // Porta e saída trocam de sala: não abrem painel.
+    case "etapa": {
+      const { etapa } = alvo;
+      const situacao = etapa.atual ? "Etapa atual" : etapa.estado === "restaurado" ? "Etapa concluída" : "Próxima etapa";
+      return (
+        <>
+          <Cabecalho rotulo={situacao} titulo={etapa.titulo} descricao={etapa.foco} />
+          {etapa.atual && data.torre.metasDeCarreira.length > 0 && (
+            <Lista titulo="Metas em andamento" itens={data.torre.metasDeCarreira} />
+          )}
+          <VerNaPagina to="/objetivo-carreira" label="Objetivo" />
+        </>
+      );
+    }
+    case "softskill":
+      return (
+        <>
+          <Cabecalho rotulo="Soft skill" titulo={alvo.softskill.titulo} descricao={alvo.softskill.descricao} />
+          <Campos campos={[["Situação", alvo.softskill.status]]} />
+          <VerNaPagina to="/soft-skills" label="Soft Skills" />
+        </>
+      );
+    case "trofeu": {
+      const { trofeu } = alvo;
+      return (
+        <>
+          <Cabecalho rotulo={trofeu.categoria} titulo={trofeu.titulo} descricao={trofeu.descricao} />
+          <Campos campos={[["Status", trofeu.status]]} />
+          {trofeu.tecnologias.length > 0 && <Lista titulo="Tecnologias" itens={trofeu.tecnologias} />}
+          {trofeu.impactos.length > 0 && <Lista titulo="Impactos" itens={trofeu.impactos} />}
+          <VerNaPagina to="/contribuicoes" label="Contribuições" />
+        </>
+      );
+    }
+    // Portas e saída trocam de sala: não abrem painel.
     case "porta":
+    case "portal":
     case "saida":
       return null;
   }
@@ -173,6 +211,19 @@ function Tomo({ tomo }: { tomo: TomoCastelo }) {
   );
 }
 
+function Lista({ titulo, itens }: { titulo: string; itens: string[] }) {
+  return (
+    <>
+      <h3 className="mt-6 font-display text-base tracking-wide">{titulo}</h3>
+      <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+        {itens.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
 function Linha({ termo, valor }: { termo: string; valor: string }) {
   return (
     <div>
@@ -206,7 +257,7 @@ function Campos({ campos }: { campos: [string, string][] }) {
   );
 }
 
-function VerNaPagina({ to, label }: { to: "/" | "/metas" | "/roadmap"; label: string }) {
+function VerNaPagina({ to, label }: { to: PaginaTradicional | "/roadmap"; label: string }) {
   return (
     <Link
       to={to}
