@@ -4,11 +4,12 @@ import { buildAndaime, buildEntulho, buildEstandarte, buildEstante, ESTANTE_H } 
 import { Sala, VIEW_H, VIEW_W } from "./Sala";
 
 // Peça usada para cada meta, em rodízio, com a altura do marcador "E".
+// `restaurado` é a variante com as cores do site: vitral tricolor e chamas azuis (SPEC 9.2).
 const PECAS = [
-  { key: "janela", altura: 150 },
-  { key: "gargula", altura: 96 },
-  { key: "coluna", altura: 150 },
-  { key: "altar", altura: 124 },
+  { key: "janela", restaurado: "janela-restaurado", altura: 150 },
+  { key: "gargula", restaurado: "gargula", altura: 96 },
+  { key: "coluna", restaurado: "coluna-restaurado", altura: 150 },
+  { key: "altar", restaurado: "altar-restaurado", altura: 124 },
 ] as const;
 
 // Quanto a peça escurece em cada estado (SPEC 9.3). Restaurada fica na cor original.
@@ -82,7 +83,8 @@ export class AlaScene extends Sala {
     colocados.forEach((meta, i) => {
       const { x, y } = slots[i];
       const peca = PECAS[i % PECAS.length];
-      const imagem = this.add.image(x, y, peca.key).setOrigin(0.5, 1).setDepth(1);
+      const textura = meta.estado === "restaurado" ? peca.restaurado : peca.key;
+      const imagem = this.add.image(x, y, textura).setOrigin(0.5, 1).setDepth(1);
       const tinta = TINTA[meta.estado];
       if (tinta !== null) imagem.setTint(tinta);
 
@@ -108,6 +110,8 @@ export class AlaScene extends Sala {
   }
 
   protected atravessar(alvo: Alvo) {
-    if (alvo.tipo === "saida") this.scene.start("salao", { voltandoDe: this.ala.trilhaId });
+    if (alvo.tipo !== "saida") return;
+    this.opts.som.porta();
+    this.scene.start("salao", { voltandoDe: this.ala.trilhaId });
   }
 }

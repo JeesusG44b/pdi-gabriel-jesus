@@ -41,7 +41,16 @@ export class BootScene extends Phaser.Scene {
   preload() {
     this.load.setPath("/castelo/");
     this.load.image("tileset", "arte/tileset.png");
-    for (const peca of ["janela", "coluna", "altar", "gargula", "tocha-parede"]) {
+    for (const peca of [
+      "janela",
+      "coluna",
+      "altar",
+      "gargula",
+      "tocha-parede",
+      "janela-restaurado",
+      "coluna-restaurado",
+      "altar-restaurado",
+    ]) {
       this.load.image(peca, `arte/${peca}.png`);
     }
     for (const pose of ["andando", "pulando", "caindo"]) {
@@ -76,6 +85,7 @@ export abstract class Sala extends Phaser.Scene {
   private marcador!: Phaser.GameObjects.Text;
   private prevJump = false;
   private prevInteract = false;
+  private estavaNoChao = true;
 
   /** Opções e dados do castelo, postos no registro do jogo em createGame. */
   protected get opts(): CasteloOptions {
@@ -88,6 +98,7 @@ export abstract class Sala extends Phaser.Scene {
     this.emFoco = null;
     this.prevJump = false;
     this.prevInteract = true; // ignora o E que trouxe o personagem até aqui
+    this.estavaNoChao = true;
 
     const map = this.make.tilemap({ key });
     const tiles = map.addTilesetImage("igreja", "tileset");
@@ -211,15 +222,21 @@ export abstract class Sala extends Phaser.Scene {
       this.heroi.setVelocityX(left ? -SPEED : SPEED);
       this.heroi.setFlipX(left);
     }
-    if (jumpPressed && noChao) this.heroi.setVelocityY(-JUMP_SPEED);
+    if (jumpPressed && noChao) {
+      this.heroi.setVelocityY(-JUMP_SPEED);
+      this.opts.som.pulo();
+    }
+    if (noChao && !this.estavaNoChao) this.opts.som.pouso();
+    this.estavaNoChao = noChao;
 
     if (!noChao) {
       this.heroi.anims.stop();
       this.heroi.setTexture(body.velocity.y < 0 ? "heroi-pulando" : "heroi-caindo", 0);
     } else if (body.velocity.x !== 0) {
       this.heroi.anims.play("heroi-andando", true);
+      this.opts.som.passo();
     } else {
-      // A pose parada do pack é de luta; um quadro ereto da caminhada serve melhor até a fase C3.
+      // A pose parada do pack é de luta; um quadro ereto da caminhada serve melhor.
       this.heroi.anims.stop();
       this.heroi.setTexture("heroi-andando", QUADRO_PARADO);
     }

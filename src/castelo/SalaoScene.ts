@@ -49,6 +49,8 @@ export class SalaoScene extends Sala {
   }
 
   protected atravessar(alvo: Alvo) {
-    if (alvo.tipo === "porta") this.scene.start("ala", { trilhaId: alvo.ala.trilhaId });
+    if (alvo.tipo !== "porta") return;
+    this.opts.som.porta();
+    this.scene.start("ala", { trilhaId: alvo.ala.trilhaId });
   }
 }
