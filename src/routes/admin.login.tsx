@@ -28,7 +28,11 @@ function Page() {
     try {
       const result = await loginFn({ data: { password } });
       if (!result.ok) {
-        toast.error("Senha incorreta");
+        toast.error(
+          result.bloqueado
+            ? `Muitas tentativas. Tente de novo em ${result.minutosRestantes} min.`
+            : "Senha incorreta",
+        );
         return;
       }
       await router.invalidate();

@@ -1,0 +1,6 @@
+# Cabeçalhos dos arquivos estáticos (Workers Static Assets). As respostas geradas pelo Worker
+# não passam por este arquivo: os cabeçalhos delas ficam em src/lib/security-headers.ts.
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
