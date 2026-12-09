@@ -29,7 +29,7 @@ export function ConviteCastelo() {
           </p>
           <Link
             to="/castelo"
-            className="mt-1 inline-flex min-h-11 items-center gap-2 rounded-full gradient-primary px-5 font-medium text-white shadow-soft transition-all hover:shadow-lg"
+            className="mt-1 inline-flex min-h-11 items-center gap-2 rounded-full gradient-primary px-5 font-medium text-white shadow-soft transition-opacity duration-150 hover:opacity-90"
           >
             Entrar no castelo
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
