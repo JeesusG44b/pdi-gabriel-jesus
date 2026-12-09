@@ -229,7 +229,7 @@ Uma segunda forma de percorrer o mesmo PDI: o visitante controla um personagem e
 | Lugar | Rota `/castelo` neste repositório. Item "Castelo" no menu do cabeçalho. A home e as demais rotas não mudam |
 | Visibilidade | Pública, como o resto do site. Valem todas as regras de conteúdo do `CLAUDE.md` |
 | Dados | As server functions de leitura já existentes em `src/api/`. Nenhuma consulta própria, nenhuma tabela nova, nenhuma migration |
-| Escrita | Só leitura na primeira versão. Nenhuma mutation nova |
+| Escrita | O visitante só lê. O admin troca o status de uma meta pelo painel (regra 14 da seção 9.4) |
 | Mecânica | Exploração leve: andar, pular, atravessar portas, interagir. Sem combate, sem vida, sem morte, sem save |
 | Dispositivo | Desktop primeiro (teclado). No toque, botões na tela: esquerda, direita, pular, interagir |
 | Modo tradicional | As rotas atuais. Dentro do castelo, um botão "Ver como página" leva à rota equivalente ao lugar onde o personagem está |
@@ -279,6 +279,7 @@ Interagir com qualquer objeto abre o pergaminho com os mesmos campos que o card 
 11. Tela de entrada: na primeira visita, uma camada sobre o jogo explica a ideia e os controles, com "Entrar no castelo" e "Entrar com som". A escolha fica em `localStorage`; sem armazenamento, a entrada volta a cada visita.
 12. Mapa do castelo: abaixo do jogo, um botão por destino do salão (altar, alas, torre, capela, troféus, galeria) leva o personagem até a porta, sem andar o salão inteiro. O destino do lugar atual vem marcado. Cada porta tem uma placa com o nome da sala.
 13. Convite na home: um cartão logo abaixo do hero leva a `/castelo`. É um link comum, com uma imagem estática do vitral; a home continua sem carregar o Phaser.
+14. Troca de status pelo castelo: com a sessão de admin, o painel de uma meta mostra "Mudar status" com os três status. A troca é reversível, então acontece na hora, sem confirmação, e o painel oferece "Desfazer". A sala é redesenhada com o status novo, com o personagem no mesmo lugar. Para visitante o controle não existe, e a server function `setGoalStatus` passa pelo `adminMiddleware`.
 
 ### 9.5 Fases
 

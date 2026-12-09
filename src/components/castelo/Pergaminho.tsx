@@ -1,9 +1,14 @@
-import { Link } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
+import { useState } from "react";
+import { Link, useRouter } from "@tanstack/react-router";
+import { ArrowRight, Undo2 } from "lucide-react";
+import { setGoalStatus } from "@/api/goals";
+import { useIsAdmin } from "@/hooks/useIsAdmin";
+import type { GoalStatus } from "@/types";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { profile } from "@/data/profile";
 import { formatarDataBR, parseLocalDate } from "@/lib/datas";
 import {
+  metaPorId,
   ROTULO_DOMINIO,
   ROTULO_FASE,
   type Alvo,
@@ -47,7 +52,8 @@ export function Pergaminho({ alvo, data, onFechar, devolverFoco }: Props) {
 function Conteudo({ alvo, data }: { alvo: Alvo; data: CasteloData }) {
   switch (alvo.tipo) {
     case "meta":
-      return <Meta meta={alvo.meta} />;
+      // O alvo guarda a meta de quando o painel abriu; o status atual vem dos dados.
+      return <Meta meta={metaPorId(data, alvo.meta.id) ?? alvo.meta} />;
     case "estandarte":
       return (
         <>
@@ -171,8 +177,95 @@ function Meta({ meta }: { meta: MetaCastelo }) {
     <>
       <Cabecalho rotulo="Meta" titulo={meta.titulo} descricao={meta.descricao} />
       <Campos campos={campos} />
+      <TrocarStatus meta={meta} />
       <VerNaPagina to="/metas" label="Metas" />
     </>
+  );
+}
+
+const STATUS: GoalStatus[] = ["Planejado", "Em progresso", "Concluído"];
+
+type Aviso = { tipo: "feito"; de: GoalStatus; para: GoalStatus } | { tipo: "desfeito"; para: GoalStatus } | { tipo: "erro"; para: GoalStatus };
+
+// Troca de status pelo castelo, só para admin (SPEC 9.4, regra 14). A troca é reversível,
+// então acontece na hora e oferece Desfazer, em vez de pedir confirmação. O aviso fica dentro
+// do painel: um toast ficaria fora dele, inalcançável enquanto o painel prende o foco.
+function TrocarStatus({ meta }: { meta: MetaCastelo }) {
+  const admin = useIsAdmin();
+  const router = useRouter();
+  const [salvando, setSalvando] = useState<GoalStatus | null>(null);
+  const [aviso, setAviso] = useState<Aviso | null>(null);
+  if (!admin) return null;
+
+  const mudar = async (para: GoalStatus, desfazendo = false) => {
+    if (salvando || para === meta.status) return;
+    const de = meta.status;
+    setSalvando(para);
+    try {
+      await setGoalStatus({ data: { id: meta.id, status: para } });
+      await router.invalidate(); // recarrega os dados: o painel e a sala mostram o status novo
+      setAviso(desfazendo ? { tipo: "desfeito", para } : { tipo: "feito", de, para });
+    } catch (erro) {
+      console.error(erro);
+      setAviso({ tipo: "erro", para });
+    } finally {
+      setSalvando(null);
+    }
+  };
+
+  return (
+    <div className="mt-6">
+      <h3 id="trocar-status-titulo" className="font-display text-base tracking-wide">
+        Mudar status
+      </h3>
+      <div role="group" aria-labelledby="trocar-status-titulo" className="mt-2 flex flex-wrap gap-2">
+        {STATUS.map((status) => (
+          <button
+            key={status}
+            type="button"
+            onClick={() => mudar(status)}
+            aria-pressed={status === meta.status}
+            disabled={salvando !== null}
+            className="inline-flex min-h-11 items-center rounded-full border border-border bg-card px-4 text-sm font-medium transition hover:bg-secondary disabled:opacity-60 aria-pressed:border-primary aria-pressed:bg-secondary aria-pressed:text-primary-deep"
+          >
+            {salvando === status ? "Salvando..." : status}
+          </button>
+        ))}
+      </div>
+      {/* Região viva: o leitor de tela anuncia o resultado sem tirar o foco de onde está. */}
+      <div role="status" aria-live="polite" className="mt-3 min-h-11 text-sm">
+        {aviso?.tipo === "feito" && (
+          <p className="flex flex-wrap items-center gap-2">
+            <span>
+              Status mudou de {aviso.de} para {aviso.para}. A sala já mostra a mudança.
+            </span>
+            <button
+              type="button"
+              onClick={() => mudar(aviso.de, true)}
+              disabled={salvando !== null}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border px-3 font-medium transition hover:bg-secondary disabled:opacity-60"
+            >
+              <Undo2 className="h-4 w-4" aria-hidden="true" />
+              Desfazer
+            </button>
+          </p>
+        )}
+        {aviso?.tipo === "desfeito" && <p>Desfeito: o status voltou para {aviso.para}.</p>}
+        {aviso?.tipo === "erro" && (
+          <p className="flex flex-wrap items-center gap-2">
+            <span>O status não mudou para {aviso.para}: a gravação falhou. Nada foi alterado.</span>
+            <button
+              type="button"
+              onClick={() => mudar(aviso.para)}
+              disabled={salvando !== null}
+              className="inline-flex min-h-11 items-center rounded-full border border-border px-3 font-medium transition hover:bg-secondary disabled:opacity-60"
+            >
+              Tentar de novo
+            </button>
+          </p>
+        )}
+      </div>
+    </div>
   );
 }
 

@@ -41,4 +41,6 @@ export interface CasteloHandle {
   teclado: (ligado: boolean) => void;
   /** Leva o personagem ao salão, em frente ao destino do mapa (ver destinosDoCastelo). */
   irPara: (destino: string) => void;
+  /** Troca os dados do PDI e redesenha a sala atual, com o personagem no mesmo lugar. */
+  atualizar: (data: CasteloData) => void;
 }

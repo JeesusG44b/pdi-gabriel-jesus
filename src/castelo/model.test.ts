@@ -7,6 +7,7 @@ import {
   destinosDoCastelo,
   distribuir,
   legendaDoAlvo,
+  metaPorId,
   paginaDoLocal,
 } from "./model";
 
@@ -217,6 +218,15 @@ describe("torre, capela e troféus", () => {
     expect(paginaDoLocal({ sala: "torre" }).to).toBe("/objetivo-carreira");
     expect(paginaDoLocal({ sala: "capela" }).to).toBe("/soft-skills");
     expect(paginaDoLocal({ sala: "trofeus" }).to).toBe("/contribuicoes");
+  });
+});
+
+describe("metaPorId", () => {
+  it("acha a meta em uma ala ou na galeria geral", () => {
+    const c = castelo([meta("a", "cloud", "Planejado"), meta("b", undefined, "Concluído")]);
+    expect(metaPorId(c, "a")?.estado).toBe("ruina");
+    expect(metaPorId(c, "b")?.trilhaNome).toBe("Geral");
+    expect(metaPorId(c, "nada")).toBeUndefined();
   });
 });
 

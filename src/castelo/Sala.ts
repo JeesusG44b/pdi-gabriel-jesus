@@ -123,6 +123,17 @@ export abstract class Sala extends Phaser.Scene {
   private prevJump = false;
   private prevInteract = false;
   private estavaNoChao = true;
+  private dadosDaCena: Record<string, unknown> = {};
+
+  // O Phaser chama init antes de create, com os dados passados a scene.start ou scene.restart.
+  init(dados?: Record<string, unknown>) {
+    this.dadosDaCena = dados ?? {};
+  }
+
+  /** Redesenha a sala com os dados atuais do castelo, mantendo o personagem onde está. */
+  recriar() {
+    this.scene.restart({ ...this.dadosDaCena, heroiX: this.heroi.x, heroiY: this.heroi.y });
+  }
 
   /** Opções e dados do castelo, postos no registro do jogo em createGame. */
   protected get opts(): CasteloOptions {
@@ -200,7 +211,13 @@ export abstract class Sala extends Phaser.Scene {
   }
 
   protected posicionarHeroi(x: number) {
-    this.heroi.setPosition(x, this.chaoY - HEROI.frameH / 2);
+    // Sala recriada (dados novos): o personagem volta exatamente para onde estava.
+    const { heroiX, heroiY } = this.dadosDaCena;
+    if (typeof heroiX === "number" && typeof heroiY === "number") {
+      this.heroi.setPosition(heroiX, heroiY);
+    } else {
+      this.heroi.setPosition(x, this.chaoY - HEROI.frameH / 2);
+    }
     this.heroi.setVelocity(0, 0);
   }
 

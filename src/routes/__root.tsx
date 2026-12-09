@@ -11,6 +11,7 @@ import {
 import appCss from "../styles.css?url";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { Toaster } from "@/components/ui/sonner";
 import { getAdminStatusFn } from "@/api/auth";
 import { profile } from "@/data/profile";
 
@@ -126,6 +127,8 @@ function RootComponent() {
         </main>
         <Footer />
       </div>
+      {/* Avisos de toast.success e toast.error de todo o site. Sem isto, nenhum aparece. */}
+      <Toaster />
     </QueryClientProvider>
   );
 }
