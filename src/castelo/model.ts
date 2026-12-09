@@ -346,6 +346,37 @@ export type LocalCastelo =
   | { sala: "ala"; trilhaId: string; nome: string }
   | { sala: SalaEspecial };
 
+/** Um ponto do salão para onde o mapa leva o personagem. */
+export interface DestinoCastelo {
+  /** "altar", "galeria", "ala:<trilhaId>" ou "sala:<torre|capela|trofeus>". */
+  id: string;
+  rotulo: string;
+}
+
+export const destinoDaAla = (trilhaId: string) => `ala:${trilhaId}`;
+export const destinoDaSala = (sala: SalaEspecial) => `sala:${sala}`;
+
+/** Destinos do mapa, na ordem em que aparecem no salão, da esquerda para a direita. */
+export function destinosDoCastelo(data: CasteloData): DestinoCastelo[] {
+  const curto: Record<SalaEspecial, string> = { torre: "Torre", capela: "Capela", trofeus: "Troféus" };
+  const destinos: DestinoCastelo[] = [
+    { id: "altar", rotulo: "Altar" },
+    ...data.alas.map((ala) => ({ id: destinoDaAla(ala.trilhaId), rotulo: ala.nome })),
+    ...(Object.keys(curto) as SalaEspecial[]).map((sala) => ({ id: destinoDaSala(sala), rotulo: curto[sala] })),
+  ];
+  // A galeria só entra no mapa quando há algo nela.
+  if (data.gerais.metas.length + data.gerais.estandartes.length > 0) {
+    destinos.push({ id: "galeria", rotulo: "Galeria" });
+  }
+  return destinos;
+}
+
+/** Destino do mapa que corresponde ao lugar atual, para marcá-lo como "você está aqui". */
+export function destinoDoLocal(local: LocalCastelo): string | null {
+  if (local.sala === "salao") return null;
+  return local.sala === "ala" ? destinoDaAla(local.trilhaId) : destinoDaSala(local.sala);
+}
+
 export type PaginaTradicional = "/" | "/metas" | "/objetivo-carreira" | "/soft-skills" | "/contribuicoes";
 
 /** Rota tradicional equivalente ao lugar onde o personagem está (SPEC 9.2). */

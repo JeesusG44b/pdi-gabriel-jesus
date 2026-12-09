@@ -39,4 +39,6 @@ export interface CasteloHandle {
    * por isso fica desligado sempre que o foco está em um link, botão ou painel da página.
    */
   teclado: (ligado: boolean) => void;
+  /** Leva o personagem ao salão, em frente ao destino do mapa (ver destinosDoCastelo). */
+  irPara: (destino: string) => void;
 }

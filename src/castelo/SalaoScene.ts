@@ -1,16 +1,25 @@
 import Phaser from "phaser";
-import type { Alvo, SalaEspecial } from "./model";
+import { destinoDaAla, destinoDaSala, type Alvo, type SalaEspecial } from "./model";
 import { Sala } from "./Sala";
 
 // Salão central (SPEC 9.3): altar com o "Sobre", uma porta por trilha, as portas da torre,
 // da capela e da sala de troféus e, ao fundo, a galeria com o que não pertence a nenhuma
 // trilha (metas gerais e certificações).
-const PORTAIS: SalaEspecial[] = ["torre", "capela", "trofeus"];
+const PORTAIS: { sala: SalaEspecial; placa: string }[] = [
+  { sala: "torre", placa: "Torre" },
+  { sala: "capela", placa: "Capela" },
+  { sala: "trofeus", placa: "Troféus" },
+];
+
 export class SalaoScene extends Sala {
   constructor() {
     super("salao");
   }
 
+  /**
+   * `voltandoDe` é um destino do mapa (ver destinosDoCastelo): o personagem aparece em frente
+   * à porta de onde saiu, ou no ponto escolhido no mapa.
+   */
   create(dados: { voltandoDe?: string }) {
     this.montarMapa("mapa-salao");
     this.acenderTochas();
@@ -36,27 +45,49 @@ export class SalaoScene extends Sala {
       }
       const luz = this.add.rectangle(porta.x, porta.y - 26, 18, 50, 0xffb347, 0.1).setDepth(1);
       luz.setBlendMode(Phaser.BlendModes.ADD);
+      this.placa(porta.x, porta.y, ala.nome);
       this.registrarAlvo(porta.x, 70, { tipo: "porta", ala });
-      if (dados?.voltandoDe === ala.trilhaId) entrada = porta.x;
+      if (dados?.voltandoDe === destinoDaAla(ala.trilhaId)) entrada = porta.x;
     });
 
     // Portas das salas especiais, com luz azulada para diferenciar das alas.
     const portais = this.slotsDe("portal");
-    PORTAIS.forEach((sala, i) => {
+    PORTAIS.forEach(({ sala, placa }, i) => {
       const porta = portais[i];
       if (!porta) return;
       const luz = this.add.rectangle(porta.x, porta.y - 26, 18, 50, 0x5b8def, 0.14).setDepth(1);
       luz.setBlendMode(Phaser.BlendModes.ADD);
+      this.placa(porta.x, porta.y, placa);
       this.registrarAlvo(porta.x, 70, { tipo: "portal", sala });
-      if (dados?.voltandoDe === sala) entrada = porta.x;
+      if (dados?.voltandoDe === destinoDaSala(sala)) entrada = porta.x;
     });
 
     const { gerais } = this.opts.data;
     this.pendurarTecnologias(gerais.estandartes, "salão");
     this.erguerMetas(gerais.metas, "salão", 1);
 
+    if (dados?.voltandoDe === "galeria") {
+      entrada = this.slotsDe("estandarte")[0]?.x ?? entrada;
+    }
+
     this.posicionarHeroi(entrada);
     this.opts.onLocal({ sala: "salao" });
+  }
+
+  /** Placa com o nome da sala, acima da porta e do marcador "E". */
+  private placa(x: number, y: number, texto: string) {
+    this.add
+      .text(x, y - 86, texto, {
+        fontFamily: "monospace",
+        fontSize: "8px",
+        color: "#e8eef7",
+        backgroundColor: "#14131f",
+        padding: { x: 3, y: 2 },
+        align: "center",
+        wordWrap: { width: 92 },
+      })
+      .setOrigin(0.5, 1)
+      .setDepth(4);
   }
 
   protected atravessar(alvo: Alvo) {

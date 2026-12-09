@@ -1,4 +1,4 @@
-import type { AlaCastelo, Alvo } from "./model";
+import { destinoDaAla, type AlaCastelo, type Alvo } from "./model";
 import { buildEstante, ESTANTE_H } from "./pixels";
 import { Sala, VIEW_H, VIEW_W } from "./Sala";
 
@@ -55,6 +55,6 @@ export class AlaScene extends Sala {
   protected atravessar(alvo: Alvo) {
     if (alvo.tipo !== "saida") return;
     this.opts.som.porta();
-    this.scene.start("salao", { voltandoDe: this.ala.trilhaId });
+    this.scene.start("salao", { voltandoDe: destinoDaAla(this.ala.trilhaId) });
   }
 }

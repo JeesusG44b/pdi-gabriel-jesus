@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { CareerStep, Ciclo, Contribution, Deadline, Disciplina, RoadmapArea, SoftSkill, Trilha } from "@/types";
-import { abrePergaminho, buildCastelo, distribuir, legendaDoAlvo, paginaDoLocal } from "./model";
+import {
+  abrePergaminho,
+  buildCastelo,
+  destinoDoLocal,
+  destinosDoCastelo,
+  distribuir,
+  legendaDoAlvo,
+  paginaDoLocal,
+} from "./model";
 
 const trilhas: Trilha[] = [
   { id: "cloud", nome: "Cloud AWS", icon: "cloud", diaSemana: "segunda", horasSemana: 1, foco: "Serverless" },
@@ -209,6 +217,30 @@ describe("torre, capela e troféus", () => {
     expect(paginaDoLocal({ sala: "torre" }).to).toBe("/objetivo-carreira");
     expect(paginaDoLocal({ sala: "capela" }).to).toBe("/soft-skills");
     expect(paginaDoLocal({ sala: "trofeus" }).to).toBe("/contribuicoes");
+  });
+});
+
+describe("mapa do castelo", () => {
+  it("lista altar, alas e salas na ordem do salão; sem galeria quando ela está vazia", () => {
+    expect(destinosDoCastelo(castelo([])).map((d) => d.id)).toEqual([
+      "altar",
+      "ala:cloud",
+      "ala:dados",
+      "sala:torre",
+      "sala:capela",
+      "sala:trofeus",
+    ]);
+  });
+
+  it("inclui a galeria quando há meta sem trilha", () => {
+    const destinos = destinosDoCastelo(castelo([meta("a", undefined, "Planejado")]));
+    expect(destinos.at(-1)).toEqual({ id: "galeria", rotulo: "Galeria" });
+  });
+
+  it("marca o destino do lugar atual", () => {
+    expect(destinoDoLocal({ sala: "salao" })).toBeNull();
+    expect(destinoDoLocal({ sala: "ala", trilhaId: "cloud", nome: "Cloud AWS" })).toBe("ala:cloud");
+    expect(destinoDoLocal({ sala: "capela" })).toBe("sala:capela");
   });
 });
 
