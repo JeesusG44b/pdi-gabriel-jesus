@@ -352,6 +352,11 @@ Antes de publicar uma versão com esta seção: aplicar a migration `0007` no D1
 ### 10.5 Pendências
 
 - Cloudflare Access na frente de `/admin`: não dá para fazer no domínio `workers.dev`. Pela documentação da Cloudflare (lida em 08/12/2026), ali o Access protege a URL inteira do Worker, o que fecharia o site público; proteger só um caminho exige um domínio próprio na conta. Fica para quando o site tiver domínio próprio.
+- `@cloudflare/vite-plugin` 2.x: fica na 1.x por enquanto. Pelo changelog (lido em 09/12/2026), a 2.0 não lê mais o `wrangler.jsonc`: a configuração passa para um `cloudflare.config.ts`, migrada com `npx cf migrate`. Isso muda o deploy e o comando das migrations, então pede uma tarefa própria, com teste do deploy em um Worker de ensaio antes de tocar na produção.
+
+### 10.6 Verificação automática
+
+Desde 09/12/2026, `.github/workflows/ci.yml` roda em todo pull request e em todo push no `main`: `npm ci`, tipos, testes, build e `npm audit --omit=dev --audit-level=high`. O workflow só lê o repositório e não publica nada; o deploy continua manual.
 
 ## 11. Portfólio
 
