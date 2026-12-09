@@ -351,5 +351,5 @@ Antes de publicar uma versão com esta seção: aplicar a migration `0007` no D1
 
 ### 10.5 Pendências
 
-- Cloudflare Access na frente de `/admin`: configuração de painel, fora do código.
+- Cloudflare Access na frente de `/admin`: não dá para fazer no domínio `workers.dev`. Pela documentação da Cloudflare (lida em 08/12/2026), ali o Access protege a URL inteira do Worker, o que fecharia o site público; proteger só um caminho exige um domínio próprio na conta. Fica para quando o site tiver domínio próprio.
 
