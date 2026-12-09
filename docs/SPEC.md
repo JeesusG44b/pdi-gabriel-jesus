@@ -327,7 +327,9 @@ Toda resposta gerada pelo Worker sai com os cabeçalhos de `src/lib/security-hea
 | `Permissions-Policy` | Câmera, microfone, localização, pagamento e USB desligados |
 | `Cross-Origin-Opener-Policy` | `same-origin` |
 
-Limitação conhecida: `script-src` e `style-src` levam `'unsafe-inline'`, porque o TanStack Start injeta scripts inline e não confirmei na documentação um jeito de passar nonce. Script de outro domínio continua bloqueado. Trocar por nonce é melhoria futura.
+Scripts: `script-src 'self' 'nonce-…'`, com um nonce novo a cada requisição. O nonce é gerado em `src/server.ts`, vai no contexto da requisição e chega ao router por `ssr.nonce` (`src/router.tsx`), que marca os scripts inline que gera; o script do tema em `__root.tsx` recebe o mesmo valor. Script inline sem o nonce não roda. Em desenvolvimento a política fica com `'unsafe-inline'`, porque o Vite injeta scripts inline próprios.
+
+Limitação conhecida: `style-src` leva `'unsafe-inline'`, porque atributos `style` do React, do Phaser e do Radix não aceitam nonce.
 
 Qualquer origem nova (fonte, imagem, script, API) precisa entrar na política, ou o navegador bloqueia.
 
@@ -350,5 +352,4 @@ Antes de publicar uma versão com esta seção: aplicar a migration `0007` no D1
 ### 10.5 Pendências
 
 - Cloudflare Access na frente de `/admin`: configuração de painel, fora do código.
-- CSP com nonce no lugar de `'unsafe-inline'`.
 
