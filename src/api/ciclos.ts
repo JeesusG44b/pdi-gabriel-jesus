@@ -52,7 +52,7 @@ export const listCiclos = createServerFn({ method: "GET" }).handler(
 
 export const upsertCiclo = createServerFn({ method: "POST" })
   .middleware([adminMiddleware])
-  .inputValidator(cicloSchema)
+  .validator(cicloSchema)
   .handler(async ({ data }) => {
     const { DB } = await getBindings();
     await DB.prepare(
@@ -69,7 +69,7 @@ export const upsertCiclo = createServerFn({ method: "POST" })
 
 export const deleteCiclo = createServerFn({ method: "POST" })
   .middleware([adminMiddleware])
-  .inputValidator(z.object({ id: z.string().min(1) }))
+  .validator(z.object({ id: z.string().min(1) }))
   .handler(async ({ data }) => {
     const { DB } = await getBindings();
     await DB.prepare("DELETE FROM ciclos WHERE id = ?1").bind(data.id).run();

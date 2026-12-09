@@ -163,7 +163,7 @@ export const listDisciplinas = createServerFn({ method: "GET" }).handler(
 
 export const upsertDisciplina = createServerFn({ method: "POST" })
   .middleware([adminMiddleware])
-  .inputValidator(upsertDisciplinaSchema)
+  .validator(upsertDisciplinaSchema)
   .handler(async ({ data }) => {
     const { DB } = await getBindings();
     await gravarDisciplina(DB, data);
@@ -172,7 +172,7 @@ export const upsertDisciplina = createServerFn({ method: "POST" })
 
 export const arquivarDisciplina = createServerFn({ method: "POST" })
   .middleware([adminMiddleware])
-  .inputValidator(arquivarDisciplinaSchema)
+  .validator(arquivarDisciplinaSchema)
   .handler(async ({ data }) => {
     const { DB } = await getBindings();
     await marcarArquivada(DB, data.id, data.motivo);
@@ -181,7 +181,7 @@ export const arquivarDisciplina = createServerFn({ method: "POST" })
 
 export const restaurarDisciplina = createServerFn({ method: "POST" })
   .middleware([adminMiddleware])
-  .inputValidator(restaurarDisciplinaSchema)
+  .validator(restaurarDisciplinaSchema)
   .handler(async ({ data }) => {
     const { DB } = await getBindings();
     await marcarRestaurada(DB, data.id);

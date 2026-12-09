@@ -46,7 +46,7 @@ export const listRoadmap = createServerFn({ method: "GET" }).handler(
 
 export const upsertRoadmapArea = createServerFn({ method: "POST" })
   .middleware([adminMiddleware])
-  .inputValidator(roadmapAreaSchema)
+  .validator(roadmapAreaSchema)
   .handler(async ({ data }) => {
     const { DB } = await getBindings();
     await DB.prepare(
@@ -62,7 +62,7 @@ export const upsertRoadmapArea = createServerFn({ method: "POST" })
 
 export const deleteRoadmapArea = createServerFn({ method: "POST" })
   .middleware([adminMiddleware])
-  .inputValidator(z.object({ id: z.string().min(1) }))
+  .validator(z.object({ id: z.string().min(1) }))
   .handler(async ({ data }) => {
     const { DB } = await getBindings();
     await DB.prepare("DELETE FROM roadmap_areas WHERE id = ?1").bind(data.id).run();

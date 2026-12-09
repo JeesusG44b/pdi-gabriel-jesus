@@ -114,7 +114,7 @@ export async function gravarGoal(DB: D1Database, data: GoalInput, agora = Date.n
 
 export const upsertGoal = createServerFn({ method: "POST" })
   .middleware([adminMiddleware])
-  .inputValidator(goalSchema)
+  .validator(goalSchema)
   .handler(async ({ data }) => {
     const { DB } = await getBindings();
     await gravarGoal(DB, data);
@@ -157,7 +157,7 @@ export async function mudarStatusDaMeta(
 // conveniência, a checagem que vale é esta.
 export const setGoalStatus = createServerFn({ method: "POST" })
   .middleware([adminMiddleware])
-  .inputValidator(statusDaMetaSchema)
+  .validator(statusDaMetaSchema)
   .handler(async ({ data }) => {
     const { DB } = await getBindings();
     const resultado = await mudarStatusDaMeta(DB, data.id, data.status);
@@ -167,7 +167,7 @@ export const setGoalStatus = createServerFn({ method: "POST" })
 
 export const deleteGoal = createServerFn({ method: "POST" })
   .middleware([adminMiddleware])
-  .inputValidator(z.object({ id: z.string().min(1) }))
+  .validator(z.object({ id: z.string().min(1) }))
   .handler(async ({ data }) => {
     const { DB } = await getBindings();
     await DB.prepare("DELETE FROM goals WHERE id = ?1").bind(data.id).run();

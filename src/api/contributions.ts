@@ -51,7 +51,7 @@ export const listContributions = createServerFn({ method: "GET" }).handler(
 
 export const upsertContribution = createServerFn({ method: "POST" })
   .middleware([adminMiddleware])
-  .inputValidator(contributionSchema)
+  .validator(contributionSchema)
   .handler(async ({ data }) => {
     const { DB } = await getBindings();
     await DB.prepare(
@@ -78,7 +78,7 @@ export const upsertContribution = createServerFn({ method: "POST" })
 
 export const deleteContribution = createServerFn({ method: "POST" })
   .middleware([adminMiddleware])
-  .inputValidator(z.object({ id: z.string().min(1) }))
+  .validator(z.object({ id: z.string().min(1) }))
   .handler(async ({ data }) => {
     const { DB } = await getBindings();
     await DB.prepare("DELETE FROM contributions WHERE id = ?1").bind(data.id).run();

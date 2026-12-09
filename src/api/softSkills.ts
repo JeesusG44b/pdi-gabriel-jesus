@@ -42,7 +42,7 @@ export const listSoftSkills = createServerFn({ method: "GET" }).handler(
 
 export const upsertSoftSkill = createServerFn({ method: "POST" })
   .middleware([adminMiddleware])
-  .inputValidator(softSkillSchema)
+  .validator(softSkillSchema)
   .handler(async ({ data }) => {
     const { DB } = await getBindings();
     await DB.prepare(
@@ -58,7 +58,7 @@ export const upsertSoftSkill = createServerFn({ method: "POST" })
 
 export const deleteSoftSkill = createServerFn({ method: "POST" })
   .middleware([adminMiddleware])
-  .inputValidator(z.object({ id: z.string().min(1) }))
+  .validator(z.object({ id: z.string().min(1) }))
   .handler(async ({ data }) => {
     const { DB } = await getBindings();
     await DB.prepare("DELETE FROM soft_skills WHERE id = ?1").bind(data.id).run();
