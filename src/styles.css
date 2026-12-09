@@ -157,3 +157,18 @@
 .gradient-soft { background-image: var(--gradient-soft); }
 .shadow-soft { box-shadow: var(--shadow-soft); }
 .shadow-glow { box-shadow: var(--shadow-glow); }
+
+/* Quem pede menos movimento no sistema não recebe entrada animada, pulso, aumento no hover
+   nem rolagem suave. O conteúdo aparece direto no estado final. O castelo trata isso no
+   próprio jogo (SPEC 9.4, regra 5). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .hover-scale:hover { transform: none; }
+}
