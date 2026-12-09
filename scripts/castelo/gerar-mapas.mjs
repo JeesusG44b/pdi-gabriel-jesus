@@ -155,7 +155,8 @@ function salao() {
     m.slot("portal", (col + 1) * TILE, { ordem });
   });
   m.slot("sobre", 31 * TILE);
-  m.slot("entrada", 27 * TILE);
+  m.slot("cronica", 25.5 * TILE);
+  m.slot("entrada", 27.5 * TILE);
   [10.5, 18.5, 36.5, 45.5, 55.5, 64.5, 72.5, 81, 96.5].forEach((col, ordem) => m.slot("tocha", col * TILE, { ordem }));
   m.slot("coluna", 2.5 * TILE);
   for (let i = 0; i < 6; i++) m.slot("estandarte", 1344 + i * 32, { ordem: i, y: 88 });

@@ -49,8 +49,6 @@ export class EspecialScene extends Sala {
   }
 
   protected atravessar(alvo: Alvo) {
-    if (alvo.tipo !== "saida") return;
-    this.opts.som.porta();
-    this.scene.start("salao", { voltandoDe: destinoDaSala(this.sala) });
+    if (alvo.tipo === "saida") this.trocarDeSala("salao", { voltandoDe: destinoDaSala(this.sala) });
   }
 }

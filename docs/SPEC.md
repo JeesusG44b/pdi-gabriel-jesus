@@ -280,6 +280,9 @@ Interagir com qualquer objeto abre o pergaminho com os mesmos campos que o card 
 12. Mapa do castelo: abaixo do jogo, um botão por destino do salão (altar, alas, torre, capela, troféus, galeria) leva o personagem até a porta, sem andar o salão inteiro. O destino do lugar atual vem marcado. Cada porta tem uma placa com o nome da sala.
 13. Convite na home: um cartão logo abaixo do hero leva a `/castelo`. É um link comum, com uma imagem estática do vitral; a home continua sem carregar o Phaser.
 14. Troca de status pelo castelo: com a sessão de admin, o painel de uma meta mostra "Mudar status" com os três status. A troca é reversível, então acontece na hora, sem confirmação, e o painel oferece "Desfazer". A sala é redesenhada com o status novo, com o personagem no mesmo lugar. Para visitante o controle não existe, e a server function `setGoalStatus` passa pelo `adminMiddleware`.
+15. Crônica do castelo: cada mudança de status de meta, pelo castelo ou pelo admin, grava uma linha em `goal_status_log` (migration `0008`) com título, status anterior, status novo e data. Meta nova só entra se já nasce fora de "Planejado". Uma mudança que desfaz a anterior em até 2 minutos apaga a linha, para o "Desfazer" não deixar um vai e volta. Visitante só recebe linhas de metas públicas, pela visibilidade copiada na linha e pela atual da meta. Um atril com livro, à esquerda do altar, abre a lista das 50 mais recentes.
+16. Sala restaurada: ala com pelo menos uma meta e todas concluídas ganha bandeirolas tricolores junto ao teto, a legenda diz "sala restaurada" e a porta dela no salão brilha mais.
+17. Transição entre salas: fade de 150 ms ao sair e ao entrar. Direta com `prefers-reduced-motion`. Não vale quando a sala só é redesenhada no lugar.
 
 ### 9.5 Fases
 

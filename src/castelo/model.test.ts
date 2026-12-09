@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest";
 import type { CareerStep, Ciclo, Contribution, Deadline, Disciplina, RoadmapArea, SoftSkill, Trilha } from "@/types";
 import {
   abrePergaminho,
+  alaRestaurada,
   buildCastelo,
   destinoDoLocal,
   destinosDoCastelo,
   distribuir,
+  fraseDaCronica,
   legendaDoAlvo,
   metaPorId,
   paginaDoLocal,
@@ -85,6 +87,7 @@ const extras = {
   softSkills,
   contribuicoes: [contribuicao("a", "Concluído"), contribuicao("b", "Em andamento"), contribuicao("c", "Planejado")],
   eventos: [],
+  cronica: [],
 };
 
 function castelo(metas: Deadline[]) {
@@ -221,6 +224,25 @@ describe("torre, capela e troféus", () => {
   });
 });
 
+describe("sala restaurada e crônica", () => {
+  it("ala só conta como restaurada com metas, e todas concluídas", () => {
+    expect(alaRestaurada(castelo([]).alas[0])).toBe(false);
+    expect(alaRestaurada(castelo([meta("a", "cloud", "Concluído"), meta("b", "cloud", "Em progresso")]).alas[0])).toBe(false);
+    const cheia = castelo([meta("a", "cloud", "Concluído"), meta("b", "cloud", "Concluído")]).alas[0];
+    expect(alaRestaurada(cheia)).toBe(true);
+    expect(legendaDoAlvo({ tipo: "porta", ala: cheia })).toBe(
+      "Porta: ala Cloud AWS (restaurada: todas as metas concluídas)",
+    );
+  });
+
+  it("a frase da crônica diz o que mudou", () => {
+    const base = { id: 1, goalId: "a", titulo: "Badge", data: "2026-12-08T12:00:00.000Z" };
+    expect(fraseDaCronica({ ...base, de: "Em progresso", para: "Concluído" })).toBe("Badge: concluída.");
+    expect(fraseDaCronica({ ...base, de: "Planejado", para: "Em progresso" })).toBe("Badge: de Planejado para Em progresso.");
+    expect(fraseDaCronica({ ...base, de: null, para: "Em progresso" })).toBe("Badge: começou como Em progresso.");
+  });
+});
+
 describe("metaPorId", () => {
   it("acha a meta em uma ala ou na galeria geral", () => {
     const c = castelo([meta("a", "cloud", "Planejado"), meta("b", undefined, "Concluído")]);
@@ -234,6 +256,7 @@ describe("mapa do castelo", () => {
   it("lista altar, alas e salas na ordem do salão; sem galeria quando ela está vazia", () => {
     expect(destinosDoCastelo(castelo([])).map((d) => d.id)).toEqual([
       "altar",
+      "cronica",
       "ala:cloud",
       "ala:dados",
       "sala:torre",

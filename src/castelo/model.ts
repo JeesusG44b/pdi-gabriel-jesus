@@ -2,6 +2,7 @@ import type {
   CareerStep,
   Ciclo,
   Contribution,
+  CronicaEntry,
   Deadline,
   Disciplina,
   Event,
@@ -142,6 +143,8 @@ export interface CasteloData {
   capela: SoftSkillCastelo[];
   trofeus: TrofeuCastelo[];
   eventos: EventoCastelo[];
+  /** Mudanças de status das metas, da mais recente para a mais antiga. */
+  cronica: CronicaEntry[];
   /** O que não pertence a nenhuma trilha e fica na galeria do salão central. */
   gerais: { metas: MetaCastelo[]; estandartes: EstandarteCastelo[] };
   cicloAtual?: { nome: string; inicio: string; fim: string };
@@ -157,6 +160,7 @@ export interface FontesDoCastelo {
   softSkills: SoftSkill[];
   contribuicoes: Contribution[];
   eventos: Event[];
+  cronica: CronicaEntry[];
 }
 
 const ESTADO_DA_CONTRIBUICAO: Record<Contribution["status"], EstadoMeta> = {
@@ -282,6 +286,7 @@ export function buildCastelo(fontes: FontesDoCastelo): CasteloData {
     capela,
     trofeus,
     eventos: fontes.eventos.map((e) => ({ id: e.id, titulo: e.title, data: e.date, tipo: e.type })),
+    cronica: fontes.cronica,
     cicloAtual: atual ? { nome: atual.nome, inicio: atual.inicio, fim: atual.fim } : undefined,
   };
 }
@@ -306,6 +311,7 @@ export type Alvo =
   | { tipo: "softskill"; softskill: SoftSkillCastelo }
   | { tipo: "trofeu"; trofeu: TrofeuCastelo }
   | { tipo: "sobre" }
+  | { tipo: "cronica" }
   | { tipo: "saida" };
 
 /** Abre pergaminho (true) ou troca de sala (false). */
@@ -323,9 +329,9 @@ export function legendaDoAlvo(alvo: Alvo): string {
     case "estante":
       return `Estante: ${alvo.ala.tomos.length} disciplinas de ${alvo.ala.nome}`;
     case "porta":
-      return alvo.ala.metas.length === 0
-        ? `Porta: ala ${alvo.ala.nome}`
-        : `Porta: ala ${alvo.ala.nome} (${alvo.ala.metasConcluidas} de ${alvo.ala.metas.length} metas concluídas)`;
+      if (alvo.ala.metas.length === 0) return `Porta: ala ${alvo.ala.nome}`;
+      if (alaRestaurada(alvo.ala)) return `Porta: ala ${alvo.ala.nome} (restaurada: todas as metas concluídas)`;
+      return `Porta: ala ${alvo.ala.nome} (${alvo.ala.metasConcluidas} de ${alvo.ala.metas.length} metas concluídas)`;
     case "portal":
       return `Porta: ${NOME_DA_SALA[alvo.sala]}`;
     case "etapa":
@@ -336,6 +342,8 @@ export function legendaDoAlvo(alvo: Alvo): string {
       return `Contribuição: ${alvo.trofeu.titulo} (${alvo.trofeu.status})`;
     case "sobre":
       return "Altar: sobre este PDI";
+    case "cronica":
+      return "Livro: crônica do castelo";
     case "saida":
       return "Porta: voltar ao salão";
   }
@@ -345,6 +353,18 @@ export type LocalCastelo =
   | { sala: "salao" }
   | { sala: "ala"; trilhaId: string; nome: string }
   | { sala: SalaEspecial };
+
+/** Ala com pelo menos uma meta e todas concluídas: a sala aparece totalmente restaurada. */
+export function alaRestaurada(ala: AlaCastelo): boolean {
+  return ala.metas.length > 0 && ala.metasConcluidas === ala.metas.length;
+}
+
+/** Frase da crônica para uma mudança, sem a data. */
+export function fraseDaCronica(e: CronicaEntry): string {
+  if (e.para === "Concluído") return `${e.titulo}: concluída.`;
+  if (e.de === null) return `${e.titulo}: começou como ${e.para}.`;
+  return `${e.titulo}: de ${e.de} para ${e.para}.`;
+}
 
 /** A meta com este id no estado atual do castelo, esteja ela em uma ala ou na galeria geral. */
 export function metaPorId(data: CasteloData, id: string): MetaCastelo | undefined {
@@ -366,6 +386,7 @@ export function destinosDoCastelo(data: CasteloData): DestinoCastelo[] {
   const curto: Record<SalaEspecial, string> = { torre: "Torre", capela: "Capela", trofeus: "Troféus" };
   const destinos: DestinoCastelo[] = [
     { id: "altar", rotulo: "Altar" },
+    { id: "cronica", rotulo: "Crônica" },
     ...data.alas.map((ala) => ({ id: destinoDaAla(ala.trilhaId), rotulo: ala.nome })),
     ...(Object.keys(curto) as SalaEspecial[]).map((sala) => ({ id: destinoDaSala(sala), rotulo: curto[sala] })),
   ];

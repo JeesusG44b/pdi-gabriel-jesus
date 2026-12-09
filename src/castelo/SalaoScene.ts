@@ -1,5 +1,6 @@
 import Phaser from "phaser";
-import { destinoDaAla, destinoDaSala, type Alvo, type SalaEspecial } from "./model";
+import { alaRestaurada, destinoDaAla, destinoDaSala, type Alvo, type SalaEspecial } from "./model";
+import { ATRIL_H, buildAtril } from "./pixels";
 import { Sala } from "./Sala";
 
 // Salão central (SPEC 9.3): altar com o "Sobre", uma porta por trilha, as portas da torre,
@@ -35,6 +36,12 @@ export class SalaoScene extends Sala {
       this.registrarAlvo(sobre.x, 124, { tipo: "sobre" });
     }
 
+    const [cronica] = this.slotsDe("cronica");
+    if (cronica) {
+      this.add.image(cronica.x, cronica.y, buildAtril(this)).setOrigin(0.5, 1).setScale(2).setDepth(1);
+      this.registrarAlvo(cronica.x, ATRIL_H * 2 + 8, { tipo: "cronica" });
+    }
+
     const portas = this.slotsDe("porta");
     let entrada = this.slotsDe("entrada")[0]?.x ?? 400;
     this.opts.data.alas.forEach((ala, i) => {
@@ -43,7 +50,10 @@ export class SalaoScene extends Sala {
         if (import.meta.env.DEV) console.warn(`Castelo: sem porta no salão para a ala ${ala.nome}.`);
         return;
       }
-      const luz = this.add.rectangle(porta.x, porta.y - 26, 18, 50, 0xffb347, 0.1).setDepth(1);
+      // Porta de ala totalmente restaurada brilha mais.
+      const luz = this.add
+        .rectangle(porta.x, porta.y - 26, 18, 50, 0xffb347, alaRestaurada(ala) ? 0.32 : 0.1)
+        .setDepth(1);
       luz.setBlendMode(Phaser.BlendModes.ADD);
       this.placa(porta.x, porta.y, ala.nome);
       this.registrarAlvo(porta.x, 70, { tipo: "porta", ala });
@@ -66,9 +76,8 @@ export class SalaoScene extends Sala {
     this.pendurarTecnologias(gerais.estandartes, "salão");
     this.erguerMetas(gerais.metas, "salão", 1);
 
-    if (dados?.voltandoDe === "galeria") {
-      entrada = this.slotsDe("estandarte")[0]?.x ?? entrada;
-    }
+    if (dados?.voltandoDe === "galeria") entrada = this.slotsDe("estandarte")[0]?.x ?? entrada;
+    if (dados?.voltandoDe === "cronica" && cronica) entrada = cronica.x;
 
     this.posicionarHeroi(entrada);
     this.opts.onLocal({ sala: "salao" });
@@ -91,12 +100,7 @@ export class SalaoScene extends Sala {
   }
 
   protected atravessar(alvo: Alvo) {
-    if (alvo.tipo === "porta") {
-      this.opts.som.porta();
-      this.scene.start("ala", { trilhaId: alvo.ala.trilhaId });
-    } else if (alvo.tipo === "portal") {
-      this.opts.som.porta();
-      this.scene.start("especial", { sala: alvo.sala });
-    }
+    if (alvo.tipo === "porta") this.trocarDeSala("ala", { trilhaId: alvo.ala.trilhaId });
+    else if (alvo.tipo === "portal") this.trocarDeSala("especial", { sala: alvo.sala });
   }
 }

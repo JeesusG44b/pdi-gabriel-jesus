@@ -5,6 +5,7 @@ import { ArrowBigUp, ArrowRight, ChevronLeft, ChevronRight, Hand, Volume2, Volum
 import { createCasteloInput, type CasteloHandle, type CasteloInputKey } from "@/castelo/input";
 import {
   abrePergaminho,
+  alaRestaurada,
   destinoDoLocal,
   destinosDoCastelo,
   legendaDoAlvo,
@@ -51,6 +52,7 @@ function legendaDoLocal(local: LocalCastelo, data: CasteloData): string {
     const ala = data.alas.find((a) => a.trilhaId === local.trilhaId);
     if (!ala) return `Ala ${local.nome}.`;
     if (ala.metas.length === 0) return `Ala ${ala.nome}: nenhuma meta cadastrada.`;
+    if (alaRestaurada(ala)) return `Ala ${ala.nome}: sala restaurada, as ${ala.metas.length} metas concluídas.`;
     return `Ala ${ala.nome}: ${ala.metasConcluidas} de ${ala.metas.length} metas concluídas.`;
   }
   if (local.sala === "torre") {

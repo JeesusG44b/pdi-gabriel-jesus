@@ -5,6 +5,7 @@ import { buildCastelo } from "@/castelo/model";
 import { listCareer } from "@/api/career";
 import { listCiclos } from "@/api/ciclos";
 import { listContributions } from "@/api/contributions";
+import { listCronica } from "@/api/cronica";
 import { listDisciplinas } from "@/api/disciplinas";
 import { listEvents } from "@/api/events";
 import { listGoals } from "@/api/goals";
@@ -16,7 +17,7 @@ import { listTrilhas } from "@/api/trilhas";
 // o filtro de visibilidade do servidor vale aqui sem código próprio.
 export const Route = createFileRoute("/castelo")({
   loader: async () => {
-    const [trilhas, metas, roadmap, disciplinas, ciclos, carreira, softSkills, contribuicoes, eventos] =
+    const [trilhas, metas, roadmap, disciplinas, ciclos, carreira, softSkills, contribuicoes, eventos, cronica] =
       await Promise.all([
         listTrilhas(),
         listGoals(),
@@ -27,6 +28,7 @@ export const Route = createFileRoute("/castelo")({
         listSoftSkills(),
         listContributions(),
         listEvents(),
+        listCronica(),
       ]);
     return buildCastelo({
       trilhas,
@@ -38,6 +40,7 @@ export const Route = createFileRoute("/castelo")({
       softSkills,
       contribuicoes,
       eventos,
+      cronica,
     });
   },
   head: () => ({
