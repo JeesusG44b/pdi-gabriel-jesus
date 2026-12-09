@@ -278,6 +278,7 @@ Interagir com qualquer objeto abre o pergaminho com os mesmos campos que o card 
 10. Um objeto em cima de uma plataforma só é acionado com o personagem naquele piso, não de baixo dele.
 11. Tela de entrada: na primeira visita, uma camada sobre o jogo explica a ideia e os controles, com "Entrar no castelo" e "Entrar com som". A escolha fica em `localStorage`; sem armazenamento, a entrada volta a cada visita.
 12. Mapa do castelo: abaixo do jogo, um botão por destino do salão (altar, alas, torre, capela, troféus, galeria) leva o personagem até a porta, sem andar o salão inteiro. O destino do lugar atual vem marcado. Cada porta tem uma placa com o nome da sala.
+13. Convite na home: um cartão logo abaixo do hero leva a `/castelo`. É um link comum, com uma imagem estática do vitral; a home continua sem carregar o Phaser.
 
 ### 9.5 Fases
 

@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { HeroSection } from "@/components/sections/HeroSection";
 import { EventsSection } from "@/components/sections/EventsSection";
+import { ConviteCastelo } from "@/components/castelo/ConviteCastelo";
 import { SectionTitle } from "@/components/ui-custom/SectionTitle";
 import { WeeklyGrid } from "@/components/ui-custom/WeeklyGrid";
 import { listEvents } from "@/api/events";
@@ -30,6 +31,7 @@ function Index() {
   return (
     <>
       <HeroSection ciclos={ciclos} />
+      <ConviteCastelo />
       <section className="py-10">
         <SectionTitle
           eyebrow="Rotina semanal"
