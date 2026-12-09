@@ -15,3 +15,6 @@ export const profile: Profile = {
   lastUpdate: "Outubro 2026",
   bio: "Sou Solutions Engineer em uma fintech de pagamentos. Faço a ponte entre engenharia, produto, comercial e parceiros: integrações de e-commerce, automação de operação e gestão de incidentes. Este PDI registra como estou indo de SE Pleno para SE Sênior, com foco em cloud AWS, IA aplicada e automação, e como a graduação em Engenharia da Computação entra nisso.",
 };
+
+// Endereço público do site. Usado nos metadados de compartilhamento, que exigem URL absoluta.
+export const siteUrl = "https://pdi-gabriel-jesus.gabriel-jesus-dev25.workers.dev";

@@ -353,3 +353,11 @@ Antes de publicar uma versão com esta seção: aplicar a migration `0007` no D1
 
 - Cloudflare Access na frente de `/admin`: não dá para fazer no domínio `workers.dev`. Pela documentação da Cloudflare (lida em 08/12/2026), ali o Access protege a URL inteira do Worker, o que fecharia o site público; proteger só um caminho exige um domínio próprio na conta. Fica para quando o site tiver domínio próprio.
 
+## 11. Portfólio
+
+Decidido em 08/12/2026, a partir de uma avaliação do site pelo teste dos 30 segundos: quem chega precisa saber quem é, o que faz, qual é o melhor trabalho e como falar.
+
+- **Link do projeto:** cada contribuição pode ter um `link` (migration `0009`), só `https`. Aparece como "Ver projeto" no cartão de `/contribuicoes` e no painel do troféu no castelo. O campo fica no formulário do admin, com validação ao sair do campo.
+- **Prévia de compartilhamento:** metadados Open Graph e `twitter:card` no layout raiz, com a imagem `public/images/og.png` (1200x630), gerada por `scripts/gerar-og.py`. A URL absoluta vem de `siteUrl`, em `src/data/profile.ts`; se o site mudar de domínio, é ali que se troca.
+- **Contato:** a home termina com a seção "Contato", com "Falar comigo no LinkedIn" e "Ver meu GitHub". Nenhum e-mail é publicado.
+

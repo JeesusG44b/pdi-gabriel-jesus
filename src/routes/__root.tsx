@@ -13,7 +13,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Toaster } from "@/components/ui/sonner";
 import { getAdminStatusFn } from "@/api/auth";
-import { profile } from "@/data/profile";
+import { profile, siteUrl } from "@/data/profile";
 
 function NotFoundComponent() {
   return (
@@ -79,6 +79,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         name: "description",
         content: `Plano de Desenvolvimento Individual de ${profile.name}, Solutions Engineer: trilhas de estudo, disciplinas da graduação, metas por ciclo e contribuições.`,
       },
+      // Prévia ao compartilhar o link (LinkedIn, WhatsApp, Slack). A imagem sai de scripts/gerar-og.py.
+      { property: "og:type", content: "website" },
+      { property: "og:site_name", content: `PDI ${profile.name}` },
+      { property: "og:locale", content: "pt_BR" },
+      { property: "og:title", content: `PDI ${profile.name}, ${profile.title}` },
+      {
+        property: "og:description",
+        content: "Trilhas de estudo, metas por ciclo, contribuições e um castelo que se restaura a cada meta concluída.",
+      },
+      { property: "og:image", content: `${siteUrl}/images/og.png` },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { property: "og:image:alt", content: `PDI ${profile.name}, ${profile.title}, com um vitral em pixel art` },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },

@@ -56,6 +56,18 @@ export function ContributionCard({ item, onEdit }: { item: Contribution; onEdit?
           ))}
         </ul>
       </div>
+      {item.link && (
+        <a
+          href={item.link}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-medium transition hover:bg-secondary"
+        >
+          Ver projeto
+          <Icons.ExternalLink className="h-4 w-4" aria-hidden="true" />
+          <span className="sr-only"> {item.title} (abre em nova aba)</span>
+        </a>
+      )}
     </article>
   );
 }
