@@ -31,7 +31,8 @@ export function Pergaminho({ alvo, data, onFechar, devolverFoco }: Props) {
         side="right"
         // Fundo mais claro que o padrão: o jogo, pausado, continua à vista atrás do painel.
         overlayClassName="bg-black/40"
-        className="w-full overflow-y-auto pt-14 sm:max-w-md motion-reduce:animate-none! motion-reduce:transition-none!"
+        // Entrada em 300 ms com ease-out e saída em 200 ms com ease-in (o padrão do componente é 500 ms).
+        className="w-full overflow-y-auto pt-14 sm:max-w-md data-[state=open]:duration-300 data-[state=open]:ease-out data-[state=closed]:duration-200 data-[state=closed]:ease-in motion-reduce:animate-none! motion-reduce:transition-none!"
         onCloseAutoFocus={(e) => {
           e.preventDefault();
           devolverFoco.current?.focus();

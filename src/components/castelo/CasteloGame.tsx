@@ -199,7 +199,7 @@ export function CasteloGame({ data }: { data: CasteloData }) {
         className="h-16 w-[4.5rem] touch-none select-none rounded-2xl border border-border bg-card text-foreground shadow-soft flex flex-col items-center justify-center gap-0.5 active:bg-secondary"
       >
         {icone}
-        <span className="text-xs font-medium">{rotulo}</span>
+        <span className="text-sm font-medium">{rotulo}</span>
       </button>
     );
   };
@@ -211,32 +211,33 @@ export function CasteloGame({ data }: { data: CasteloData }) {
 
   return (
     <div>
-      {/* Com a entrada aberta, a caixa ganha altura mínima no celular para o texto caber. */}
-      <div
-        className={`relative aspect-video w-full overflow-hidden rounded-2xl border border-border bg-[#272638] ${intro ? "max-sm:min-h-80" : ""}`}
-      >
-        <div
-          ref={holder}
-          role="application"
-          tabIndex={0}
-          aria-label="Castelo. Use as setas para andar, espaço para pular e E para interagir."
-          className="absolute inset-0 rounded-2xl focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
-        />
-        {estado !== "pronto" && (
-          <p
-            role="status"
-            className="absolute inset-0 flex items-center justify-center px-6 text-center text-sm text-slate-200"
-          >
-            {estado === "carregando"
-              ? "Abrindo os portões do castelo..."
-              : "Não foi possível carregar o castelo neste navegador. O conteúdo completo está nas páginas do menu."}
-          </p>
-        )}
+      {/* A caixa do jogo nunca muda de tamanho. A tela de entrada é uma camada por cima dela que,
+          no celular, pode passar da altura da caixa e cobrir a legenda, sem empurrar nada. */}
+      <div className="relative">
+        <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-border bg-[#272638]">
+          <div
+            ref={holder}
+            role="application"
+            tabIndex={0}
+            aria-label="Castelo. Use as setas para andar, espaço para pular e E para interagir."
+            className="absolute inset-0 rounded-2xl focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+          />
+          {estado !== "pronto" && (
+            <p
+              role="status"
+              className="absolute inset-0 flex items-center justify-center px-6 text-center text-sm text-slate-200"
+            >
+              {estado === "carregando"
+                ? "Abrindo os portões do castelo..."
+                : "Não foi possível carregar o castelo neste navegador. O conteúdo completo está nas páginas do menu."}
+            </p>
+          )}
+        </div>
         {intro && (
           <div
             role="group"
             aria-labelledby="castelo-intro-titulo"
-            className="absolute inset-0 z-10 flex items-center justify-center bg-[#14131f]/90 p-4"
+            className="absolute inset-x-0 top-0 z-10 flex min-h-full items-center justify-center rounded-2xl border border-border bg-[#14131f] p-4"
           >
             <div className="max-w-md text-center">
               <h2 id="castelo-intro-titulo" className="font-display text-2xl tracking-wide text-white">
@@ -276,7 +277,10 @@ export function CasteloGame({ data }: { data: CasteloData }) {
       </div>
 
       {/* Legenda: diz por escrito onde o personagem está e o que há à frente. Altura fixa, sem pulo de layout. */}
-      <div className="mt-3 flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-2">
+      {/* Com a entrada aberta, a linha fica invisível (mantendo o espaço) para não aparecer cortada sob a camada. */}
+      <div
+        className={`mt-3 flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-2 ${intro ? "invisible" : ""}`}
+      >
         <p aria-live="polite" className="text-sm text-muted-foreground">
           {foco ? (
             <>
@@ -294,7 +298,6 @@ export function CasteloGame({ data }: { data: CasteloData }) {
           <button
             type="button"
             onClick={alternarSom}
-            aria-pressed={somLigado}
             className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-medium transition hover:bg-secondary"
           >
             {somLigado ? (
@@ -302,7 +305,7 @@ export function CasteloGame({ data }: { data: CasteloData }) {
             ) : (
               <VolumeX className="h-4 w-4" aria-hidden="true" />
             )}
-            {somLigado ? "Som ligado" : "Ligar som"}
+            {somLigado ? "Desligar som" : "Ligar som"}
           </button>
           <Link
             to={pagina.to}
