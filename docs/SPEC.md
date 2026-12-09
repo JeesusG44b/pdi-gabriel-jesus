@@ -360,4 +360,5 @@ Decidido em 08/12/2026, a partir de uma avaliação do site pelo teste dos 30 se
 - **Link do projeto:** cada contribuição pode ter um `link` (migration `0009`), só `https`. Aparece como "Ver projeto" no cartão de `/contribuicoes` e no painel do troféu no castelo. O campo fica no formulário do admin, com validação ao sair do campo.
 - **Prévia de compartilhamento:** metadados Open Graph e `twitter:card` no layout raiz, com a imagem `public/images/og.png` (1200x630), gerada por `scripts/gerar-og.py`. A URL absoluta vem de `siteUrl`, em `src/data/profile.ts`; se o site mudar de domínio, é ali que se troca.
 - **Contato:** a home termina com a seção "Contato", com "Falar comigo no LinkedIn" e "Ver meu GitHub". Nenhum e-mail é publicado.
-
+- **Última atualização:** o rodapé e o hero mostram mês e ano da mudança de conteúdo mais recente (edição de meta, edição de disciplina ou mudança de status da crônica), lida do banco no layout raiz. `profile.lastUpdate` é só a reserva para banco vazio.
+- **Eventos:** sem evento cadastrado, a seção some da home para visitantes. O admin continua vendo, para cadastrar o primeiro.
