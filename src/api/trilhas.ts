@@ -45,7 +45,7 @@ export const listTrilhas = createServerFn({ method: "GET" }).handler(
 
 export const upsertTrilha = createServerFn({ method: "POST" })
   .middleware([adminMiddleware])
-  .inputValidator(trilhaSchema)
+  .validator(trilhaSchema)
   .handler(async ({ data }) => {
     const { DB } = await getBindings();
     await DB.prepare(
@@ -63,7 +63,7 @@ export const upsertTrilha = createServerFn({ method: "POST" })
 // Trilha referenciada por disciplinas não pode ser apagada: a FK recusa e o erro sobe.
 export const deleteTrilha = createServerFn({ method: "POST" })
   .middleware([adminMiddleware])
-  .inputValidator(z.object({ id: z.string().min(1) }))
+  .validator(z.object({ id: z.string().min(1) }))
   .handler(async ({ data }) => {
     const { DB } = await getBindings();
     await DB.prepare("DELETE FROM trilhas WHERE id = ?1").bind(data.id).run();

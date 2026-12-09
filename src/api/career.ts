@@ -90,7 +90,7 @@ export function buildCareerStepStatements(data: CareerStepInput): SqlStatement[]
 
 export const upsertCareerStep = createServerFn({ method: "POST" })
   .middleware([adminMiddleware])
-  .inputValidator(careerStepSchema)
+  .validator(careerStepSchema)
   .handler(async ({ data }) => {
     const { DB } = await getBindings();
     const statements = buildCareerStepStatements(data).map((s) =>
@@ -102,7 +102,7 @@ export const upsertCareerStep = createServerFn({ method: "POST" })
 
 export const deleteCareerStep = createServerFn({ method: "POST" })
   .middleware([adminMiddleware])
-  .inputValidator(z.object({ id: z.string().min(1) }))
+  .validator(z.object({ id: z.string().min(1) }))
   .handler(async ({ data }) => {
     const { DB } = await getBindings();
     await DB.prepare("DELETE FROM career_steps WHERE id = ?1").bind(data.id).run();
@@ -111,7 +111,7 @@ export const deleteCareerStep = createServerFn({ method: "POST" })
 
 export const upsertCareerGoal = createServerFn({ method: "POST" })
   .middleware([adminMiddleware])
-  .inputValidator(careerGoalSchema)
+  .validator(careerGoalSchema)
   .handler(async ({ data }) => {
     const { DB } = await getBindings();
     await DB.prepare(
@@ -126,7 +126,7 @@ export const upsertCareerGoal = createServerFn({ method: "POST" })
 
 export const deleteCareerGoal = createServerFn({ method: "POST" })
   .middleware([adminMiddleware])
-  .inputValidator(z.object({ id: z.string().min(1) }))
+  .validator(z.object({ id: z.string().min(1) }))
   .handler(async ({ data }) => {
     const { DB } = await getBindings();
     await DB.prepare("DELETE FROM career_goals WHERE id = ?1").bind(data.id).run();

@@ -63,7 +63,7 @@ export const listEvents = createServerFn({ method: "GET" }).handler(async (): Pr
 
 export const upsertEvent = createServerFn({ method: "POST" })
   .middleware([adminMiddleware])
-  .inputValidator(eventSchema)
+  .validator(eventSchema)
   .handler(async ({ data }) => {
     const { DB } = await getBindings();
     await DB.prepare(
@@ -91,7 +91,7 @@ export const upsertEvent = createServerFn({ method: "POST" })
 
 export const deleteEvent = createServerFn({ method: "POST" })
   .middleware([adminMiddleware])
-  .inputValidator(z.object({ id: z.string().min(1) }))
+  .validator(z.object({ id: z.string().min(1) }))
   .handler(async ({ data }) => {
     const { DB } = await getBindings();
     await DB.prepare("DELETE FROM events WHERE id = ?1").bind(data.id).run();

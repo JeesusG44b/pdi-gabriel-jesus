@@ -343,9 +343,12 @@ Qualquer origem nova (fonte, imagem, script, API) precisa entrar na política, o
 
 Antes de publicar uma versão com esta seção: aplicar a migration `0007` no D1 de produção (`wrangler d1 migrations apply pdi-gabriel-jesus --remote`). Sem ela o login funciona, mas sem limite de tentativas.
 
-### 10.4 Pendências
+### 10.4 Dependências
 
-- `zod` 3.25 tem um alerta de severidade alta no `npm audit` (GHSA-mrhx-c7xc-m3w5), corrigido só no zod 4.6.7, que quebra a API. Exposição atual baixa: a única entrada pública é a senha do login, uma string com teto de tamanho; as demais passam antes pelo `adminMiddleware`. Migrar em um PR próprio.
+`zod` está na versão 4 desde 08/12/2026, o que fechou o alerta GHSA-mrhx-c7xc-m3w5. As server functions usam `.validator()`, que substituiu o `.inputValidator()` obsoleto. `npm audit --omit=dev` não aponta vulnerabilidade.
+
+### 10.5 Pendências
+
 - Cloudflare Access na frente de `/admin`: configuração de painel, fora do código.
 - CSP com nonce no lugar de `'unsafe-inline'`.
 

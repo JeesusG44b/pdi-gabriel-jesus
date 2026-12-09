@@ -95,7 +95,7 @@ async function comLimite<T>(operacao: () => Promise<T>, padrao: T): Promise<T> {
 
 export const loginFn = createServerFn({ method: "POST" })
   // Teto de tamanho: esta é a única entrada pública do site, e cada tentativa custa um digest.
-  .inputValidator(z.object({ password: z.string().min(1).max(200) }))
+  .validator(z.object({ password: z.string().min(1).max(200) }))
   .handler(async ({ data }) => {
     const { ADMIN_PASSWORD, SESSION_SECRET, DB } = await getBindings();
     // Limite por endereço (SPEC 10.2). A chave é um HMAC do IP: o endereço não é gravado.
