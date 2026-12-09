@@ -10,6 +10,7 @@ const MIGRATIONS = [
   "0003_events_career.sql",
   "0005_pdi_gabriel.sql",
   "0007_login_attempts.sql",
+  "0008_goal_status_log.sql",
 ];
 
 class FakeStatement {

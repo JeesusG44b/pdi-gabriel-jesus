@@ -26,6 +26,9 @@ const HEROI = { frameW: 82, frameH: 60, corpoW: 14, corpoH: 40, offsetX: 34, off
 
 const QUADRO_PARADO = 1;
 
+/** Duração do fade entre salas, em ms. */
+const TRANSICAO_MS = 150;
+
 // Peça usada para cada meta, em rodízio, com a altura do marcador "E".
 // `restaurado` é a variante com as cores do site: vitral tricolor e chamas azuis (SPEC 9.2).
 export interface Peca {
@@ -124,6 +127,7 @@ export abstract class Sala extends Phaser.Scene {
   private prevInteract = false;
   private estavaNoChao = true;
   private dadosDaCena: Record<string, unknown> = {};
+  private saindo = false;
 
   // O Phaser chama init antes de create, com os dados passados a scene.start ou scene.restart.
   init(dados?: Record<string, unknown>) {
@@ -147,6 +151,7 @@ export abstract class Sala extends Phaser.Scene {
     this.prevJump = false;
     this.prevInteract = true; // ignora o E que trouxe o personagem até aqui
     this.estavaNoChao = true;
+    this.saindo = false;
 
     const map = this.make.tilemap({ key });
     const tiles = map.addTilesetImage("igreja", "tileset");
@@ -162,6 +167,11 @@ export abstract class Sala extends Phaser.Scene {
     this.physics.world.setBounds(0, 0, map.widthInPixels, VIEW_H);
     this.cameras.main.setBounds(0, 0, map.widthInPixels, VIEW_H);
     this.cameras.main.setBackgroundColor(COR_PAREDE);
+    // Entrada com fade curto. Não vale quando a sala só foi redesenhada no lugar (dados novos),
+    // nem com prefers-reduced-motion (SPEC 9.4, regra 5).
+    if (!this.opts.reducedMotion && typeof this.dadosDaCena.heroiX !== "number") {
+      this.cameras.main.fadeIn(TRANSICAO_MS, 39, 38, 56);
+    }
 
     this.heroi = this.physics.add.sprite(0, 0, "heroi-andando", QUADRO_PARADO);
     this.heroi.setDepth(20).setCollideWorldBounds(true);
@@ -320,10 +330,25 @@ export abstract class Sala extends Phaser.Scene {
     );
   }
 
+  /** Troca de sala com fade curto; direta com prefers-reduced-motion. */
+  protected trocarDeSala(key: string, dados: Record<string, unknown>) {
+    if (this.saindo) return;
+    this.opts.som.porta();
+    if (this.opts.reducedMotion) {
+      this.scene.start(key, dados);
+      return;
+    }
+    this.saindo = true; // o personagem para e não aciona mais nada até a outra sala abrir
+    this.heroi.setVelocity(0, 0);
+    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.start(key, dados));
+    this.cameras.main.fadeOut(TRANSICAO_MS, 39, 38, 56);
+  }
+
   /** Chamado quando o alvo acionado não abre pergaminho (porta, saída). */
   protected abstract atravessar(alvo: Alvo): void;
 
   update() {
+    if (this.saindo) return;
     const k = this.keys;
     const t = this.opts.input;
     const left = t.left || !!k?.left.isDown || !!k?.a.isDown;

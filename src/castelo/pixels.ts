@@ -132,3 +132,38 @@ export function buildEntulho(scene: Phaser.Scene): string {
   });
   return key;
 }
+
+export const ATRIL_H = 26;
+
+/** Atril com um livro aberto: a crônica do castelo. */
+export function buildAtril(scene: Phaser.Scene): string {
+  const key = "atril";
+  criar(scene, key, 22, ATRIL_H, (ctx) => {
+    rect(ctx, MADEIRA_ESCURA, 9, 10, 4, 14); // haste
+    rect(ctx, MADEIRA, 4, 23, 14, 3); // base
+    rect(ctx, MADEIRA, 2, 8, 18, 3); // mesa
+    rect(ctx, BRANCO, 3, 3, 8, 6); // página esquerda
+    rect(ctx, "#cfd6e2", 11, 3, 8, 6); // página direita
+    rect(ctx, MADEIRA_ESCURA, 10, 2, 2, 8); // lombada
+    rect(ctx, AZUL, 4, 5, 5, 1);
+    rect(ctx, AZUL, 13, 5, 5, 1);
+    rect(ctx, VERMELHO, 4, 7, 4, 1);
+  });
+  return key;
+}
+
+/** Fileira de bandeirolas tricolores, repetível na horizontal: enfeite da sala totalmente restaurada. */
+export function buildBandeirolas(scene: Phaser.Scene): string {
+  const key = "bandeirolas";
+  criar(scene, key, 36, 12, (ctx) => {
+    rect(ctx, MADEIRA_ESCURA, 0, 0, 36, 1); // cordão
+    [AZUL, BRANCO, VERMELHO].forEach((cor, i) => {
+      const x = 1 + i * 12;
+      for (let linha = 0; linha < 9; linha++) {
+        const recuo = Math.floor(linha / 2);
+        rect(ctx, cor, x + recuo, 1 + linha, 10 - recuo * 2, 1); // triângulo apontando para baixo
+      }
+    });
+  });
+  return key;
+}

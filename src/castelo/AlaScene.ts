@@ -1,5 +1,5 @@
-import { destinoDaAla, type AlaCastelo, type Alvo } from "./model";
-import { buildEstante, ESTANTE_H } from "./pixels";
+import { alaRestaurada, destinoDaAla, type AlaCastelo, type Alvo } from "./model";
+import { buildBandeirolas, buildEstante, ESTANTE_H } from "./pixels";
 import { Sala, VIEW_H, VIEW_W } from "./Sala";
 
 // Ala de uma trilha (SPEC 9.3): estandartes das tecnologias, peças das metas e estante de tomos.
@@ -31,6 +31,12 @@ export class AlaScene extends Sala {
     this.erguerMetas(ala.metas, sala, indice);
     this.montarEstante();
 
+    // Sala totalmente restaurada: bandeirolas tricolores de ponta a ponta, junto ao teto.
+    if (alaRestaurada(ala)) {
+      const largura = this.physics.world.bounds.width;
+      this.add.tileSprite(0, 8, largura, 12, buildBandeirolas(this)).setOrigin(0).setScale(2).setDepth(4);
+    }
+
     // Iluminação proporcional às metas concluídas. Nunca chega a esconder a sala.
     const penumbra = 0.3 * (1 - ala.fracaoConcluida);
     this.add
@@ -53,8 +59,6 @@ export class AlaScene extends Sala {
   }
 
   protected atravessar(alvo: Alvo) {
-    if (alvo.tipo !== "saida") return;
-    this.opts.som.porta();
-    this.scene.start("salao", { voltandoDe: destinoDaAla(this.ala.trilhaId) });
+    if (alvo.tipo === "saida") this.trocarDeSala("salao", { voltandoDe: destinoDaAla(this.ala.trilhaId) });
   }
 }

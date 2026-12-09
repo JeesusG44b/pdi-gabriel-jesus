@@ -87,6 +87,16 @@ export interface Event {
   link?: string;
 }
 
+/** Uma mudança de status de meta, como aparece na crônica do castelo. */
+export interface CronicaEntry {
+  id: number;
+  goalId: string;
+  titulo: string;
+  de: GoalStatus | null; // null: a meta já nasceu com o status
+  para: GoalStatus;
+  data: string; // ISO 8601
+}
+
 export type Fase = "cursada" | "cursando" | "futura";
 
 export interface Trilha {

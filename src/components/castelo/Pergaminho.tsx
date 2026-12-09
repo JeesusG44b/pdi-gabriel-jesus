@@ -8,6 +8,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { profile } from "@/data/profile";
 import { formatarDataBR, parseLocalDate } from "@/lib/datas";
 import {
+  fraseDaCronica,
   metaPorId,
   ROTULO_DOMINIO,
   ROTULO_FASE,
@@ -157,6 +158,33 @@ function Conteudo({ alvo, data }: { alvo: Alvo; data: CasteloData }) {
         </>
       );
     }
+    case "cronica":
+      return (
+        <>
+          <Cabecalho
+            rotulo="Crônica do castelo"
+            titulo="O que mudou, e quando"
+            descricao={
+              data.cronica.length === 0
+                ? "Nenhuma mudança registrada ainda. A crônica ganha uma linha cada vez que uma meta muda de status."
+                : "Cada linha é uma meta que mudou de status. As mais recentes vêm primeiro."
+            }
+          />
+          {data.cronica.length > 0 && (
+            <ol className="mt-6 space-y-3 text-sm">
+              {data.cronica.map((entrada) => (
+                <li key={entrada.id} className="border-b border-border pb-3">
+                  <time dateTime={entrada.data} className="font-mono text-xs text-muted-foreground tabular-nums">
+                    {formatarDataBR(new Date(entrada.data))}
+                  </time>
+                  <p className="mt-1">{fraseDaCronica(entrada)}</p>
+                </li>
+              ))}
+            </ol>
+          )}
+          <VerNaPagina to="/metas" label="Metas" />
+        </>
+      );
     // Portas e saída trocam de sala: não abrem painel.
     case "porta":
     case "portal":

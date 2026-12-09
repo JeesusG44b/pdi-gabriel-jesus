@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { Deadline, GoalStatus, Visibilidade } from "@/types";
 import { getBindings } from "./bindings";
 import { adminMiddleware, isAdminRequest, marcarRespostaDeSessao } from "./auth";
+import { registrarMudancaDeStatus } from "./cronica";
 
 export const goalSchema = z.object({
   id: z.string().min(1),
@@ -70,7 +71,12 @@ export const listGoals = createServerFn({ method: "GET" }).handler(
 
 export type GoalInput = z.infer<typeof goalSchema>;
 
-export async function gravarGoal(DB: D1Database, data: GoalInput): Promise<void> {
+export async function gravarGoal(DB: D1Database, data: GoalInput, agora = Date.now()): Promise<void> {
+  // Para a crônica: o status que a meta tinha antes desta gravação, se ela já existia.
+  const { results: antes } = await DB.prepare("SELECT status FROM goals WHERE id = ?1")
+    .bind(data.id)
+    .all<{ status: string }>();
+  const anterior = (antes[0]?.status as GoalStatus | undefined) ?? null;
   await DB.prepare(
     `INSERT INTO goals (id, categoria, titulo, descricao, data_prazo, prioridade, status, icon, progresso,
        ciclo_id, trilha_id, visibilidade)
@@ -96,6 +102,14 @@ export async function gravarGoal(DB: D1Database, data: GoalInput): Promise<void>
       data.visibilidade,
     )
     .run();
+  // Meta nova só entra na crônica se já nasce fora de "Planejado".
+  if (anterior !== null || data.status !== "Planejado") {
+    await registrarMudancaDeStatus(
+      DB,
+      { goalId: data.id, titulo: data.titulo, de: anterior, para: data.status, visibilidade: data.visibilidade },
+      agora,
+    );
+  }
 }
 
 export const upsertGoal = createServerFn({ method: "POST" })
@@ -120,12 +134,21 @@ export async function mudarStatusDaMeta(
   DB: D1Database,
   id: string,
   status: GoalStatus,
+  agora = Date.now(),
 ): Promise<{ anterior: GoalStatus } | null> {
-  const { results } = await DB.prepare("SELECT status FROM goals WHERE id = ?1").bind(id).all<{ status: string }>();
+  const { results } = await DB.prepare("SELECT status, titulo, visibilidade FROM goals WHERE id = ?1")
+    .bind(id)
+    .all<{ status: string; titulo: string; visibilidade: string }>();
   if (results.length === 0) return null;
-  const anterior = results[0].status as GoalStatus;
+  const meta = results[0];
+  const anterior = meta.status as GoalStatus;
   if (anterior !== status) {
     await DB.prepare("UPDATE goals SET status = ?2, updated_at = datetime('now') WHERE id = ?1").bind(id, status).run();
+    await registrarMudancaDeStatus(
+      DB,
+      { goalId: id, titulo: meta.titulo, de: anterior, para: status, visibilidade: meta.visibilidade as Visibilidade },
+      agora,
+    );
   }
   return { anterior };
 }
