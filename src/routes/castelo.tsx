@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { SectionTitle } from "@/components/ui-custom/SectionTitle";
 import { CasteloGame } from "@/components/castelo/CasteloGame";
 import { buildCastelo } from "@/castelo/model";
+import { siteUrl } from "@/data/profile";
 import { listCareer } from "@/api/career";
 import { listCiclos } from "@/api/ciclos";
 import { listContributions } from "@/api/contributions";
@@ -51,6 +52,13 @@ export const Route = createFileRoute("/castelo")({
         content:
           "O mesmo PDI em forma de castelo para explorar: ande, pule e interaja. Todo o conteúdo também está nas páginas do site.",
       },
+      { property: "og:title", content: "Castelo · PDI Gabriel Jesus" },
+      {
+        property: "og:description",
+        content: "Explore o PDI como um castelo: cada meta concluída restaura uma peça.",
+      },
+      { property: "og:image", content: `${siteUrl}/images/og-castelo.png` },
+      { property: "og:image:alt", content: "O avatar em pixel art diante do vitral restaurado do castelo" },
     ],
   }),
   component: Page,
@@ -124,6 +132,14 @@ function Page() {
               </li>
             ))}
           </ul>
+          <p className="mt-4 text-sm">
+            <Link
+              to="/projetos/castelo"
+              className="inline-flex min-h-11 items-center font-medium text-primary-deep underline underline-offset-2"
+            >
+              Ler como o castelo foi feito
+            </Link>
+          </p>
         </div>
       </div>
     </section>

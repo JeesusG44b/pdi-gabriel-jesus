@@ -34,6 +34,12 @@ export function ConviteCastelo() {
             Entrar no castelo
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
+          <Link
+            to="/projetos/castelo"
+            className="inline-flex min-h-11 items-center text-sm font-medium text-primary-deep underline underline-offset-2"
+          >
+            Ler como ele foi feito
+          </Link>
         </div>
       </div>
     </section>

@@ -362,3 +362,6 @@ Decidido em 08/12/2026, a partir de uma avaliação do site pelo teste dos 30 se
 - **Contato:** a home termina com a seção "Contato", com "Falar comigo no LinkedIn" e "Ver meu GitHub". Nenhum e-mail é publicado.
 - **Última atualização:** o rodapé e o hero mostram mês e ano da mudança de conteúdo mais recente (edição de meta, edição de disciplina ou mudança de status da crônica), lida do banco no layout raiz. `profile.lastUpdate` é só a reserva para banco vazio.
 - **Eventos:** sem evento cadastrado, a seção some da home para visitantes. O admin continua vendo, para cadastrar o primeiro.
+- **Estudo de caso do castelo:** a rota `/projetos/castelo` conta como o Modo Castelo foi feito (desafio, papel, decisões, números, segurança), com o vitral antes e depois. É HTML estático renderizado no servidor, sem carregar o jogo. Leva a ela: o convite da home e a página `/castelo`.
+- **Chamada do hero:** o botão principal do hero é interno, "Ver meu trabalho", para `/contribuicoes`. GitHub e LinkedIn ficam como secundários.
+- **Prévia própria do castelo:** `/castelo` e `/projetos/castelo` usam `public/images/og-castelo.png`, gerada pelo mesmo `scripts/gerar-og.py`.

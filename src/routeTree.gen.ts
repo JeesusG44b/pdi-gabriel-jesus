@@ -17,6 +17,7 @@ import { Route as ObjetivoCarreiraRouteImport } from './routes/objetivo-carreira
 import { Route as RoadmapRouteImport } from './routes/roadmap'
 import { Route as SoftSkillsRouteImport } from './routes/soft-skills'
 import { Route as AdminLoginRouteImport } from './routes/admin.login'
+import { Route as ProjetosCasteloRouteImport } from './routes/projetos.castelo'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -58,6 +59,11 @@ const AdminLoginRoute = AdminLoginRouteImport.update({
   path: '/admin/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProjetosCasteloRoute = ProjetosCasteloRouteImport.update({
+  id: '/projetos/castelo',
+  path: '/projetos/castelo',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -68,6 +74,7 @@ export interface FileRoutesByFullPath {
   '/roadmap': typeof RoadmapRoute
   '/soft-skills': typeof SoftSkillsRoute
   '/admin/login': typeof AdminLoginRoute
+  '/projetos/castelo': typeof ProjetosCasteloRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -78,6 +85,7 @@ export interface FileRoutesByTo {
   '/roadmap': typeof RoadmapRoute
   '/soft-skills': typeof SoftSkillsRoute
   '/admin/login': typeof AdminLoginRoute
+  '/projetos/castelo': typeof ProjetosCasteloRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -89,6 +97,7 @@ export interface FileRoutesById {
   '/roadmap': typeof RoadmapRoute
   '/soft-skills': typeof SoftSkillsRoute
   '/admin/login': typeof AdminLoginRoute
+  '/projetos/castelo': typeof ProjetosCasteloRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -101,6 +110,7 @@ export interface FileRouteTypes {
     | '/roadmap'
     | '/soft-skills'
     | '/admin/login'
+    | '/projetos/castelo'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -111,6 +121,7 @@ export interface FileRouteTypes {
     | '/roadmap'
     | '/soft-skills'
     | '/admin/login'
+    | '/projetos/castelo'
   id:
     | '__root__'
     | '/'
@@ -121,6 +132,7 @@ export interface FileRouteTypes {
     | '/roadmap'
     | '/soft-skills'
     | '/admin/login'
+    | '/projetos/castelo'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -132,6 +144,7 @@ export interface RootRouteChildren {
   RoadmapRoute: typeof RoadmapRoute
   SoftSkillsRoute: typeof SoftSkillsRoute
   AdminLoginRoute: typeof AdminLoginRoute
+  ProjetosCasteloRoute: typeof ProjetosCasteloRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -192,6 +205,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminLoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/projetos/castelo': {
+      id: '/projetos/castelo'
+      path: '/projetos/castelo'
+      fullPath: '/projetos/castelo'
+      preLoaderRoute: typeof ProjetosCasteloRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -204,6 +224,7 @@ const rootRouteChildren: RootRouteChildren = {
   RoadmapRoute: RoadmapRoute,
   SoftSkillsRoute: SoftSkillsRoute,
   AdminLoginRoute: AdminLoginRoute,
+  ProjetosCasteloRoute: ProjetosCasteloRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
