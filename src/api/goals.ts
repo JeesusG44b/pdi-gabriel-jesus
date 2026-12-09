@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import type { Deadline, Visibilidade } from "@/types";
+import type { Deadline, GoalStatus, Visibilidade } from "@/types";
 import { getBindings } from "./bindings";
 import { adminMiddleware, isAdminRequest, marcarRespostaDeSessao } from "./auth";
 
@@ -105,6 +105,41 @@ export const upsertGoal = createServerFn({ method: "POST" })
     const { DB } = await getBindings();
     await gravarGoal(DB, data);
     return { ok: true };
+  });
+
+export const statusDaMetaSchema = z.object({
+  id: z.string().min(1),
+  status: z.enum(["Planejado", "Em progresso", "Concluído"]),
+});
+
+/**
+ * Muda só o status de uma meta e devolve o status anterior, para quem chamou poder desfazer.
+ * Devolve null se a meta não existe.
+ */
+export async function mudarStatusDaMeta(
+  DB: D1Database,
+  id: string,
+  status: GoalStatus,
+): Promise<{ anterior: GoalStatus } | null> {
+  const { results } = await DB.prepare("SELECT status FROM goals WHERE id = ?1").bind(id).all<{ status: string }>();
+  if (results.length === 0) return null;
+  const anterior = results[0].status as GoalStatus;
+  if (anterior !== status) {
+    await DB.prepare("UPDATE goals SET status = ?2, updated_at = datetime('now') WHERE id = ?1").bind(id, status).run();
+  }
+  return { anterior };
+}
+
+// Troca de status pelo castelo (SPEC 9.4, regra 14). Só admin: o botão escondido na tela é
+// conveniência, a checagem que vale é esta.
+export const setGoalStatus = createServerFn({ method: "POST" })
+  .middleware([adminMiddleware])
+  .inputValidator(statusDaMetaSchema)
+  .handler(async ({ data }) => {
+    const { DB } = await getBindings();
+    const resultado = await mudarStatusDaMeta(DB, data.id, data.status);
+    if (!resultado) throw new Error("Meta não encontrada");
+    return { ok: true as const, anterior: resultado.anterior };
   });
 
 export const deleteGoal = createServerFn({ method: "POST" })

@@ -136,6 +136,13 @@ export function CasteloGame({ data }: { data: CasteloData }) {
     };
   }, [sincronizarTeclado]);
 
+  // Dados novos do servidor (uma meta mudou de status): a sala atual é redesenhada no lugar.
+  useEffect(() => {
+    if (dataRef.current === data) return;
+    dataRef.current = data;
+    handle.current?.atualizar(data);
+  }, [data]);
+
   // Pergaminho ou tela de entrada abertos: o jogo para e solta o teclado; os botões de toque são zerados.
   useEffect(() => {
     const bloqueado = aberto !== null || intro === true;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { goalSchema, gravarGoal, selectGoals } from "./goals";
+import { goalSchema, gravarGoal, mudarStatusDaMeta, selectGoals, statusDaMetaSchema } from "./goals";
 import { criarDbDeTeste } from "./testDb";
 
 const meta = {
@@ -42,5 +42,33 @@ describe("selectGoals", () => {
     expect(goal.cicloId).toBe("ciclo-1");
     expect(goal.trilhaId).toBe("cloud");
     expect(goal.visibilidade).toBe("publica");
+  });
+});
+
+describe("mudarStatusDaMeta", () => {
+  it("muda o status e devolve o anterior, para desfazer", async () => {
+    const db = criarDbDeTeste();
+    await gravarGoal(db, goalSchema.parse({ id: "g1", ...meta }));
+    expect(await mudarStatusDaMeta(db, "g1", "Concluído")).toEqual({ anterior: "Planejado" });
+    expect((await selectGoals(db, false))[0].status).toBe("Concluído");
+    expect(await mudarStatusDaMeta(db, "g1", "Planejado")).toEqual({ anterior: "Concluído" });
+    expect((await selectGoals(db, false))[0].status).toBe("Planejado");
+  });
+
+  it("não mexe nos outros campos da meta", async () => {
+    const db = criarDbDeTeste();
+    await gravarGoal(db, goalSchema.parse({ id: "g1", ...meta, cicloId: "ciclo-1", trilhaId: "cloud", progresso: 40 }));
+    await mudarStatusDaMeta(db, "g1", "Em progresso");
+    const [goal] = await selectGoals(db, false);
+    expect(goal).toMatchObject({ titulo: meta.titulo, cicloId: "ciclo-1", trilhaId: "cloud", progresso: 40, status: "Em progresso" });
+  });
+
+  it("devolve null para meta que não existe", async () => {
+    expect(await mudarStatusDaMeta(criarDbDeTeste(), "nada", "Concluído")).toBeNull();
+  });
+
+  it("o schema recusa status fora da lista", () => {
+    expect(statusDaMetaSchema.safeParse({ id: "g1", status: "Arquivado" }).success).toBe(false);
+    expect(statusDaMetaSchema.safeParse({ id: "", status: "Concluído" }).success).toBe(false);
   });
 });

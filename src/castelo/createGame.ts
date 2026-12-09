@@ -2,7 +2,7 @@ import Phaser from "phaser";
 import { AlaScene } from "./AlaScene";
 import { EspecialScene } from "./EspecialScene";
 import type { CasteloHandle, CasteloOptions } from "./input";
-import { BootScene, COR_PAREDE, VIEW_H, VIEW_W } from "./Sala";
+import { BootScene, COR_PAREDE, Sala, VIEW_H, VIEW_W } from "./Sala";
 import { SalaoScene } from "./SalaoScene";
 
 // Único ponto de entrada do jogo. Este módulo importa o Phaser, então só pode ser carregado
@@ -49,6 +49,12 @@ export function createGame(parent: HTMLElement, options: CasteloOptions): Castel
     pausar: (pausado) => {
       querPausa = pausado;
       aplicarPausa();
+    },
+    atualizar: (data) => {
+      options.data = data;
+      for (const scene of game.scene.getScenes(false)) {
+        if (scene instanceof Sala && (scene.scene.isActive() || scene.scene.isPaused())) scene.recriar();
+      }
     },
     irPara: (destino) => {
       const ativa = game.scene.getScenes(true).find((scene) => scene.scene.key !== "boot");

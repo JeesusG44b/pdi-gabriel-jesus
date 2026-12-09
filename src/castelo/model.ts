@@ -346,6 +346,11 @@ export type LocalCastelo =
   | { sala: "ala"; trilhaId: string; nome: string }
   | { sala: SalaEspecial };
 
+/** A meta com este id no estado atual do castelo, esteja ela em uma ala ou na galeria geral. */
+export function metaPorId(data: CasteloData, id: string): MetaCastelo | undefined {
+  return [...data.alas.flatMap((ala) => ala.metas), ...data.gerais.metas].find((m) => m.id === id);
+}
+
 /** Um ponto do salão para onde o mapa leva o personagem. */
 export interface DestinoCastelo {
   /** "altar", "galeria", "ala:<trilhaId>" ou "sala:<torre|capela|trofeus>". */
