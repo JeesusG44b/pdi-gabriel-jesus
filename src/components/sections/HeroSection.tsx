@@ -5,7 +5,8 @@ import { GradientCard } from "@/components/ui-custom/GradientCard";
 import { CycleCountdown } from "@/components/ui-custom/CycleCountdown";
 import { GraduationCountdown } from "@/components/ui-custom/GraduationCountdown";
 import { useUltimaAtualizacao } from "@/hooks/useUltimaAtualizacao";
-import { Github, Linkedin, Building2, Briefcase, GraduationCap, CalendarDays } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { ArrowRight, Github, Linkedin, Building2, Briefcase, GraduationCap, CalendarDays } from "lucide-react";
 
 // Iniciais do nome: "Gabriel Jesus" vira "GJ".
 function iniciais(nome: string): string {
@@ -69,11 +70,17 @@ export function HeroSection({ ciclos }: { ciclos: Ciclo[] }) {
           <p className="mt-2 text-muted-foreground">{profile.subtitle}</p>
           <p className="mt-6 max-w-xl text-foreground/80">{profile.bio}</p>
           <div className="mt-6 flex flex-wrap gap-3">
+            <Link
+              to="/contribuicoes"
+              className="inline-flex min-h-11 items-center gap-2 px-5 rounded-full gradient-primary text-white font-medium shadow-soft hover-scale"
+            >
+              Ver meu trabalho <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
             <a
               href={profile.github}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full gradient-primary text-white font-medium shadow-soft hover-scale"
+              className="inline-flex min-h-11 items-center gap-2 px-5 rounded-full bg-card border border-border font-medium hover:border-primary hover-scale"
             >
               <Github className="h-4 w-4" aria-hidden="true" /> GitHub
             </a>
@@ -81,7 +88,7 @@ export function HeroSection({ ciclos }: { ciclos: Ciclo[] }) {
               href={profile.linkedin}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-card border border-border font-medium hover:border-primary hover-scale"
+              className="inline-flex min-h-11 items-center gap-2 px-5 rounded-full bg-card border border-border font-medium hover:border-primary hover-scale"
             >
               <Linkedin className="h-4 w-4" aria-hidden="true" /> LinkedIn
             </a>
