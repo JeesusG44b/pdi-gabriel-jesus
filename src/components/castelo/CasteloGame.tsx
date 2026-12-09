@@ -5,6 +5,8 @@ import { ArrowBigUp, ArrowRight, ChevronLeft, ChevronRight, Hand, Volume2, Volum
 import { createCasteloInput, type CasteloHandle, type CasteloInputKey } from "@/castelo/input";
 import {
   abrePergaminho,
+  destinoDoLocal,
+  destinosDoCastelo,
   legendaDoAlvo,
   paginaDoLocal,
   type Alvo,
@@ -19,6 +21,27 @@ import { Pergaminho } from "./Pergaminho";
 const loadCastelo = createClientOnlyFn(() => import("@/castelo/createGame"));
 
 type Estado = "carregando" | "pronto" | "erro";
+
+// A tela de entrada aparece na primeira visita. A escolha fica só neste navegador.
+const CHAVE_INTRO = "castelo:intro-vista";
+
+function introJaVista(): boolean {
+  try {
+    return window.localStorage.getItem(CHAVE_INTRO) === "1";
+  } catch {
+    return false; // armazenamento bloqueado: mostra a entrada de novo, sem quebrar
+  }
+}
+
+function marcarIntroVista() {
+  try {
+    window.localStorage.setItem(CHAVE_INTRO, "1");
+  } catch {
+    /* sem armazenamento, a entrada volta na próxima visita */
+  }
+}
+
+const KBD = "rounded border border-white/25 bg-white/10 px-1.5 py-0.5 font-mono text-xs";
 
 function legendaDoLocal(local: LocalCastelo, data: CasteloData): string {
   if (local.sala === "salao") {
@@ -55,6 +78,9 @@ export function CasteloGame({ data }: { data: CasteloData }) {
   const [foco, setFoco] = useState<Alvo | null>(null);
   const [aberto, setAberto] = useState<Alvo | null>(null);
   const [local, setLocal] = useState<LocalCastelo>({ sala: "salao" });
+  // null até o jogo carregar; depois, true na primeira visita.
+  const [intro, setIntro] = useState<boolean | null>(null);
+  const botaoEntrar = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     let cancelado = false;
@@ -74,6 +100,7 @@ export function CasteloGame({ data }: { data: CasteloData }) {
           onLocal: setLocal,
         });
         setEstado("pronto");
+        setIntro(!introJaVista());
       })
       .catch((erro) => {
         console.error(erro);
@@ -109,13 +136,32 @@ export function CasteloGame({ data }: { data: CasteloData }) {
     };
   }, [sincronizarTeclado]);
 
-  // Pergaminho aberto: o jogo para e solta o teclado; os botões de toque são zerados.
+  // Pergaminho ou tela de entrada abertos: o jogo para e solta o teclado; os botões de toque são zerados.
   useEffect(() => {
-    abertoRef.current = aberto !== null;
-    if (aberto) Object.assign(input.current, createCasteloInput());
-    handle.current?.pausar(aberto !== null);
+    const bloqueado = aberto !== null || intro === true;
+    abertoRef.current = bloqueado;
+    if (bloqueado) Object.assign(input.current, createCasteloInput());
+    handle.current?.pausar(bloqueado);
     sincronizarTeclado();
-  }, [aberto, sincronizarTeclado, estado]);
+  }, [aberto, intro, sincronizarTeclado, estado]);
+
+  // A entrada recebe o foco ao aparecer, para Enter já valer.
+  useEffect(() => {
+    if (intro) botaoEntrar.current?.focus();
+  }, [intro]);
+
+  const entrar = (comSom: boolean) => {
+    if (comSom) setSomLigado(som.current?.ligar() ?? false);
+    marcarIntroVista();
+    setIntro(false);
+    holder.current?.focus();
+  };
+
+  // Atalho do mapa: leva o personagem ao salão, em frente ao destino, e devolve o teclado ao jogo.
+  const irPara = (destino: string) => {
+    handle.current?.irPara(destino);
+    holder.current?.focus();
+  };
 
   const fechar = useCallback(() => setAberto(null), []);
 
@@ -159,11 +205,16 @@ export function CasteloGame({ data }: { data: CasteloData }) {
   };
 
   const pagina = paginaDoLocal(local);
+  const destinos = destinosDoCastelo(data);
+  const aqui = destinoDoLocal(local);
   const acao = foco ? (abrePergaminho(foco) ? "ler" : "entrar") : null;
 
   return (
     <div>
-      <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-border bg-[#272638]">
+      {/* Com a entrada aberta, a caixa ganha altura mínima no celular para o texto caber. */}
+      <div
+        className={`relative aspect-video w-full overflow-hidden rounded-2xl border border-border bg-[#272638] ${intro ? "max-sm:min-h-80" : ""}`}
+      >
         <div
           ref={holder}
           role="application"
@@ -180,6 +231,47 @@ export function CasteloGame({ data }: { data: CasteloData }) {
               ? "Abrindo os portões do castelo..."
               : "Não foi possível carregar o castelo neste navegador. O conteúdo completo está nas páginas do menu."}
           </p>
+        )}
+        {intro && (
+          <div
+            role="group"
+            aria-labelledby="castelo-intro-titulo"
+            className="absolute inset-0 z-10 flex items-center justify-center bg-[#14131f]/90 p-4"
+          >
+            <div className="max-w-md text-center">
+              <h2 id="castelo-intro-titulo" className="font-display text-2xl tracking-wide text-white">
+                Explore o PDI como um castelo
+              </h2>
+              <p className="mt-2 text-sm text-slate-200">
+                Cada porta leva a uma parte do plano. O que eu concluo restaura as salas.
+              </p>
+              <p className="mt-3 text-sm text-slate-200 pointer-coarse:hidden">
+                <kbd className={KBD}>←</kbd> <kbd className={KBD}>→</kbd> andar, <kbd className={KBD}>Espaço</kbd> pular,{" "}
+                <kbd className={KBD}>E</kbd> interagir.
+              </p>
+              <p className="mt-3 hidden text-sm text-slate-200 pointer-coarse:block">
+                Use os botões abaixo do jogo para andar, pular e interagir.
+              </p>
+              <div className="mt-5 flex flex-wrap justify-center gap-2">
+                <button
+                  ref={botaoEntrar}
+                  type="button"
+                  onClick={() => entrar(false)}
+                  className="inline-flex min-h-11 items-center rounded-full gradient-primary px-5 text-sm font-medium text-white shadow-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                >
+                  Entrar no castelo
+                </button>
+                <button
+                  type="button"
+                  onClick={() => entrar(true)}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/30 px-5 text-sm font-medium text-white transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                >
+                  <Volume2 className="h-4 w-4" aria-hidden="true" />
+                  Entrar com som
+                </button>
+              </div>
+            </div>
+          </div>
         )}
       </div>
 
@@ -221,6 +313,24 @@ export function CasteloGame({ data }: { data: CasteloData }) {
           </Link>
         </div>
       </div>
+
+      {/* Mapa: atalhos para cada porta do salão, que tem várias telas de largura. */}
+      {estado === "pronto" && (
+        <nav aria-label="Mapa do castelo" className="mt-3 flex flex-wrap items-center gap-2">
+          <span className="text-sm text-muted-foreground">Ir até:</span>
+          {destinos.map((destino) => (
+            <button
+              key={destino.id}
+              type="button"
+              onClick={() => irPara(destino.id)}
+              aria-current={destino.id === aqui ? "location" : undefined}
+              className="inline-flex min-h-11 items-center rounded-full border border-border bg-card px-4 text-sm font-medium transition hover:bg-secondary aria-[current]:border-primary aria-[current]:text-primary-deep"
+            >
+              {destino.rotulo}
+            </button>
+          ))}
+        </nav>
+      )}
 
       {/* Controles de toque: só em telas de toque (SPEC 9.2). */}
       <div className="mt-3 hidden items-center justify-between pointer-coarse:flex">

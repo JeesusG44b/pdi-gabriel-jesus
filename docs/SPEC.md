@@ -276,6 +276,8 @@ Interagir com qualquer objeto abre o pergaminho com os mesmos campos que o card 
 8. O jogo só captura o teclado com o foco nele ou em lugar nenhum. Com o foco em um link, botão ou painel, Enter, espaço e setas valem para a página.
 9. Sob o canvas há uma legenda em texto (`aria-live`) com o lugar atual e o objeto à frente, incluindo o status por escrito. Nada no castelo depende só de cor ou de imagem.
 10. Um objeto em cima de uma plataforma só é acionado com o personagem naquele piso, não de baixo dele.
+11. Tela de entrada: na primeira visita, uma camada sobre o jogo explica a ideia e os controles, com "Entrar no castelo" e "Entrar com som". A escolha fica em `localStorage`; sem armazenamento, a entrada volta a cada visita.
+12. Mapa do castelo: abaixo do jogo, um botão por destino do salão (altar, alas, torre, capela, troféus, galeria) leva o personagem até a porta, sem andar o salão inteiro. O destino do lugar atual vem marcado. Cada porta tem uma placa com o nome da sala.
 
 ### 9.5 Fases
 

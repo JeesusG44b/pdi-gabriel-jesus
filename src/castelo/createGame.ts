@@ -30,14 +30,29 @@ export function createGame(parent: HTMLElement, options: CasteloOptions): Castel
   // Só em desenvolvimento: deixa o jogo acessível no console para depuração e testes manuais.
   if (import.meta.env.DEV) (window as unknown as { __castelo?: Phaser.Game }).__castelo = game;
 
+  // A pausa pode ser pedida antes de a sala existir (tela de entrada, com o jogo ainda
+  // carregando). Por isso o pedido fica guardado e é reaplicado a cada quadro.
+  let querPausa = false;
+  const aplicarPausa = () => {
+    for (const scene of game.scene.getScenes(false)) {
+      if (scene.scene.key === "boot") continue;
+      if (querPausa && scene.scene.isActive()) scene.scene.pause();
+      else if (!querPausa && scene.scene.isPaused()) scene.scene.resume();
+    }
+  };
+  game.events.on(Phaser.Core.Events.PRE_STEP, () => {
+    if (querPausa) aplicarPausa();
+  });
+
   return {
     destruir: () => game.destroy(true),
     pausar: (pausado) => {
-      for (const scene of game.scene.getScenes(false)) {
-        if (scene.scene.key === "boot") continue;
-        if (pausado && scene.scene.isActive()) scene.scene.pause();
-        else if (!pausado && scene.scene.isPaused()) scene.scene.resume();
-      }
+      querPausa = pausado;
+      aplicarPausa();
+    },
+    irPara: (destino) => {
+      const ativa = game.scene.getScenes(true).find((scene) => scene.scene.key !== "boot");
+      ativa?.scene.start("salao", { voltandoDe: destino });
     },
     teclado: (ligado) => {
       const teclado = game.input.keyboard;

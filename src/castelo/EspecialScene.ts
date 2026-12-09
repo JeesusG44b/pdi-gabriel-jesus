@@ -1,4 +1,4 @@
-import type { Alvo, SalaEspecial } from "./model";
+import { destinoDaSala, type Alvo, type SalaEspecial } from "./model";
 import { GARGULA, Sala } from "./Sala";
 
 // Salas que não são de trilha (SPEC 9.3):
@@ -51,6 +51,6 @@ export class EspecialScene extends Sala {
   protected atravessar(alvo: Alvo) {
     if (alvo.tipo !== "saida") return;
     this.opts.som.porta();
-    this.scene.start("salao", { voltandoDe: this.sala });
+    this.scene.start("salao", { voltandoDe: destinoDaSala(this.sala) });
   }
 }
