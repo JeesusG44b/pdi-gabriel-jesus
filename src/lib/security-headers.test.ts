@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { securityHeaders, withSecurityHeaders } from "./security-headers";
+import { gerarNonce, securityHeaders, withSecurityHeaders } from "./security-headers";
 
 describe("cabeçalhos de segurança", () => {
   it("põe os cabeçalhos em uma resposta HTML", () => {
@@ -27,6 +27,23 @@ describe("cabeçalhos de segurança", () => {
     expect(https["Content-Security-Policy"]).toContain("upgrade-insecure-requests");
     expect(http["Strict-Transport-Security"]).toBeUndefined();
     expect(http["Content-Security-Policy"]).not.toContain("upgrade-insecure-requests");
+  });
+
+  it("com nonce, script inline só roda com o nonce da requisição", () => {
+    const csp = securityHeaders(true, "abc123")["Content-Security-Policy"];
+    const scriptSrc = csp.split("; ").find((d) => d.startsWith("script-src"));
+    expect(scriptSrc).toBe("script-src 'self' 'nonce-abc123'");
+    expect(scriptSrc).not.toContain("unsafe-inline");
+    expect(withSecurityHeaders(new Response(""), "https://x.dev/", "zzz").headers.get("Content-Security-Policy")).toContain(
+      "'nonce-zzz'",
+    );
+  });
+
+  it("cada nonce gerado é diferente e tem 16 bytes em base64", () => {
+    const a = gerarNonce();
+    const b = gerarNonce();
+    expect(a).not.toBe(b);
+    expect(atob(a)).toHaveLength(16);
   });
 
   it("a política não libera script de outro domínio nem eval", () => {

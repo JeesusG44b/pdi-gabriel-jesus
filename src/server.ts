@@ -2,10 +2,10 @@ import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
-import { withSecurityHeaders } from "./lib/security-headers";
+import { gerarNonce, withSecurityHeaders } from "./lib/security-headers";
 
 type ServerEntry = {
-  fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
+  fetch: (request: Request, opts?: { context?: { nonce?: string } }) => Promise<Response> | Response;
 };
 
 let serverEntryPromise: Promise<ServerEntry> | undefined;
@@ -68,16 +68,20 @@ async function normalizeCatastrophicSsrResponse(response: Response): Promise<Res
 }
 
 export default {
-  async fetch(request: Request, env: unknown, ctx: unknown) {
+  async fetch(request: Request) {
+    // Um nonce por requisição: vai no contexto para o router marcar os scripts inline
+    // (src/router.tsx) e no cabeçalho da política de conteúdo.
+    const nonce = gerarNonce();
     let response: Response;
     try {
       const handler = await getServerEntry();
-      response = await normalizeCatastrophicSsrResponse(await handler.fetch(request, env, ctx));
+      response = await normalizeCatastrophicSsrResponse(await handler.fetch(request, { context: { nonce } }));
     } catch (error) {
       console.error(error);
       response = brandedErrorResponse();
     }
     // Toda resposta do Worker, inclusive a página de erro, sai com os cabeçalhos de segurança.
-    return withSecurityHeaders(response, request.url);
+    // Em desenvolvimento o Vite injeta scripts inline sem nonce: lá a política fica com 'unsafe-inline'.
+    return withSecurityHeaders(response, request.url, import.meta.env.DEV ? undefined : nonce);
   },
 };
