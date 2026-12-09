@@ -52,11 +52,14 @@ export function EventsSection({ events }: { events: Event[] }) {
     }
   };
 
+  // Visitante não vê seção vazia. O admin vê, para poder cadastrar o primeiro evento.
+  if (events.length === 0 && !isAdmin) return null;
+
   return (
     <section className="py-12">
       <SectionTitle
         title="Eventos e Participações"
-        description="Conferências, workshops e meetups que participei para me manter atualizada e conectada com a comunidade tech"
+        description="Conferências, workshops e meetups de que participei para acompanhar a comunidade tech."
       />
       {isAdmin && (
         <div className="mt-6 flex justify-end">

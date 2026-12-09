@@ -4,6 +4,7 @@ import { profile } from "@/data/profile";
 import { GradientCard } from "@/components/ui-custom/GradientCard";
 import { CycleCountdown } from "@/components/ui-custom/CycleCountdown";
 import { GraduationCountdown } from "@/components/ui-custom/GraduationCountdown";
+import { useUltimaAtualizacao } from "@/hooks/useUltimaAtualizacao";
 import { Github, Linkedin, Building2, Briefcase, GraduationCap, CalendarDays } from "lucide-react";
 
 // Iniciais do nome: "Gabriel Jesus" vira "GJ".
@@ -50,6 +51,7 @@ function Avatar() {
 
 export function HeroSection({ ciclos }: { ciclos: Ciclo[] }) {
   const cicloAtual = ciclos.find((c) => c.status === "atual") ?? null;
+  const ultimaAtualizacao = useUltimaAtualizacao();
 
   return (
     <section className="relative pt-12 pb-10">
@@ -125,7 +127,7 @@ export function HeroSection({ ciclos }: { ciclos: Ciclo[] }) {
                 <GraduationCountdown date={profile.graduationDate} confirmed={profile.graduationDateConfirmed} />
               </div>
 
-              <p className="text-xs text-muted-foreground pt-1">Última atualização: {profile.lastUpdate}</p>
+              <p className="text-xs text-muted-foreground pt-1">Última atualização: {ultimaAtualizacao}</p>
             </div>
           </GradientCard>
         </div>

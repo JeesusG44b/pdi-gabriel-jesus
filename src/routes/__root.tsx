@@ -14,6 +14,7 @@ import { Footer } from "@/components/layout/Footer";
 import { Toaster } from "@/components/ui/sonner";
 import { getAdminStatusFn } from "@/api/auth";
 import { profile, siteUrl } from "@/data/profile";
+import { getUltimaAtualizacao } from "@/api/atualizacao";
 
 function NotFoundComponent() {
   return (
@@ -70,6 +71,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     const { isAdmin } = await getAdminStatusFn();
     return { isAdmin };
   },
+  loader: async () => ({ ultimaAtualizacao: await getUltimaAtualizacao() }),
   head: () => ({
     meta: [
       { charSet: "utf-8" },
