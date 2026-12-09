@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { HeroSection } from "@/components/sections/HeroSection";
+import { ContatoSection } from "@/components/sections/ContatoSection";
 import { EventsSection } from "@/components/sections/EventsSection";
 import { ConviteCastelo } from "@/components/castelo/ConviteCastelo";
 import { SectionTitle } from "@/components/ui-custom/SectionTitle";
@@ -41,6 +42,7 @@ function Index() {
         <WeeklyGrid trilhas={trilhas} />
       </section>
       <EventsSection events={events} />
+      <ContatoSection />
     </>
   );
 }

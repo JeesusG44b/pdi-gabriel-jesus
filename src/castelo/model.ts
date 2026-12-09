@@ -120,6 +120,7 @@ export interface TrofeuCastelo {
   impactos: string[];
   status: Contribution["status"];
   estado: EstadoMeta;
+  link?: string;
 }
 
 export interface EventoCastelo {
@@ -275,6 +276,7 @@ export function buildCastelo(fontes: FontesDoCastelo): CasteloData {
       impactos: c.impacts,
       status: c.status,
       estado: ESTADO_DA_CONTRIBUICAO[c.status] ?? "ruina",
+      link: c.link,
     }),
   );
 

@@ -154,6 +154,19 @@ function Conteudo({ alvo, data }: { alvo: Alvo; data: CasteloData }) {
           <Campos campos={[["Status", trofeu.status]]} />
           {trofeu.tecnologias.length > 0 && <Lista titulo="Tecnologias" itens={trofeu.tecnologias} />}
           {trofeu.impactos.length > 0 && <Lista titulo="Impactos" itens={trofeu.impactos} />}
+          {trofeu.link && (
+            <p className="mt-6">
+              <a
+                href={trofeu.link}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary-deep underline underline-offset-2"
+              >
+                Ver projeto
+                <span className="sr-only"> (abre em nova aba)</span>
+              </a>
+            </p>
+          )}
           <VerNaPagina to="/contribuicoes" label="Contribuições" />
         </>
       );

@@ -56,6 +56,10 @@ export function ContributionModal({
 }: ContributionModalProps) {
   const [formData, setFormData] = useState<Contribution>(contribution);
   const [saving, setSaving] = useState(false);
+  const [erroDoLink, setErroDoLink] = useState<string | null>(null);
+
+  // Mesmo critério do servidor (contributionSchema): só https.
+  const linkInvalido = (valor: string) => valor.trim() !== "" && !/^https:\/\/[^\s"'<>]+$/.test(valor.trim());
   // Inclui a categoria atual para que a edição não perca o valor salvo.
   const opcoesCategoria = Array.from(new Set([...categorias, formData.category]));
 
@@ -68,8 +72,16 @@ export function ContributionModal({
       toast.error("Título é obrigatório");
       return;
     }
+    if (linkInvalido(formData.link ?? "")) {
+      setErroDoLink("Use um endereço completo que comece com https://");
+      return;
+    }
     setSaving(true);
-    const ok = await onSave({ ...formData, icon: formData.icon.trim() || "Sparkles" });
+    const ok = await onSave({
+      ...formData,
+      icon: formData.icon.trim() || "Sparkles",
+      link: formData.link?.trim() || undefined,
+    });
     setSaving(false);
     if (ok) onClose();
   };
@@ -146,6 +158,29 @@ export function ContributionModal({
               onChange={(v) => handleChange("impacts", v)}
               placeholder="Ex: Evolução em cloud"
             />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="c-link">Link do projeto</Label>
+            <Input
+              id="c-link"
+              type="url"
+              inputMode="url"
+              value={formData.link ?? ""}
+              onChange={(e) => {
+                setErroDoLink(null); // o erro some assim que a pessoa volta a editar
+                handleChange("link", e.target.value);
+              }}
+              onBlur={(e) =>
+                setErroDoLink(linkInvalido(e.target.value) ? "Use um endereço completo que comece com https://" : null)
+              }
+              placeholder="https://github.com/usuario/projeto"
+              aria-invalid={erroDoLink ? true : undefined}
+              aria-describedby="c-link-ajuda"
+            />
+            <p id="c-link-ajuda" className={`text-sm ${erroDoLink ? "text-destructive" : "text-muted-foreground"}`}>
+              {erroDoLink ?? "Opcional. Repositório, página ou documento público. Aparece como \"Ver projeto\" no cartão."}
+            </p>
           </div>
 
           <div className="space-y-2">

@@ -11,6 +11,7 @@ const MIGRATIONS = [
   "0005_pdi_gabriel.sql",
   "0007_login_attempts.sql",
   "0008_goal_status_log.sql",
+  "0009_contribution_link.sql",
 ];
 
 class FakeStatement {

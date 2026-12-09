@@ -62,6 +62,7 @@ export interface Contribution {
   technologies: string[];
   impacts: string[];
   status: "Em andamento" | "Concluído" | "Planejado";
+  link?: string; // URL https do projeto: repositório, página ou documento público
 }
 
 export interface Tech {
